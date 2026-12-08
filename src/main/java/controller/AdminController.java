@@ -1,20 +1,33 @@
 package com.inksticker.controller;
 
+import com.inksticker.entity.ArchivoPedido;
 import com.inksticker.entity.Banner;
 import com.inksticker.entity.Categoria;
 import com.inksticker.entity.ConfiguracionEstudio;
+import com.inksticker.entity.Pedido;
 import com.inksticker.entity.Producto;
 import com.inksticker.entity.Usuario;
+import com.inksticker.repository.ArchivoPedidoRepository;
 import com.inksticker.repository.BannerRepository;
 import com.inksticker.repository.CategoriaRepository;
 import com.inksticker.repository.ConfiguracionEstudioRepository;
+import com.inksticker.repository.PedidoRepository;
 import com.inksticker.repository.ProductoRepository;
 import com.inksticker.repository.UsuarioRepository;
 import jakarta.validation.Valid;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,18 +48,24 @@ public class AdminController {
     private final ConfiguracionEstudioRepository configuracionEstudioRepository;
     private final BannerRepository bannerRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PedidoRepository pedidoRepository;
+    private final ArchivoPedidoRepository archivoPedidoRepository;
 
     public AdminController(
             ProductoRepository productoRepository,
             CategoriaRepository categoriaRepository,
             ConfiguracionEstudioRepository configuracionEstudioRepository,
             BannerRepository bannerRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            PedidoRepository pedidoRepository,
+            ArchivoPedidoRepository archivoPedidoRepository) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
         this.configuracionEstudioRepository = configuracionEstudioRepository;
         this.bannerRepository = bannerRepository;
         this.usuarioRepository = usuarioRepository;
+        this.pedidoRepository = pedidoRepository;
+        this.archivoPedidoRepository = archivoPedidoRepository;
     }
 
     @GetMapping({"", "/"})
@@ -98,7 +117,73 @@ public class AdminController {
     @GetMapping("/pedidos")
     public String gestionarPedidos(Principal principal, Model model) {
         model.addAttribute("adminActual", obtenerAdminActual(principal));
+        model.addAttribute("activeSection", "pedidos");
+        model.addAttribute("pedidos", pedidoRepository.findAllByOrderByFechaCreacionDesc());
         return "admin/pedidos";
+    }
+
+    @PostMapping("/pedidos/{id}/estado")
+    public String actualizarEstadoPedido(
+            @PathVariable Long id,
+            @RequestParam String estado,
+            RedirectAttributes redirectAttributes) {
+
+        Pedido pedido = pedidoRepository.findById(id).orElse(null);
+        if (pedido == null) {
+            redirectAttributes.addFlashAttribute("errorMsg", "El pedido indicado no existe.");
+            return "redirect:/admin/pedidos";
+        }
+
+        if (estado == null || estado.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMsg", "Debes seleccionar un estado válido.");
+            return "redirect:/admin/pedidos";
+        }
+
+        pedido.setEstado(estado.trim());
+        pedidoRepository.save(pedido);
+        redirectAttributes.addFlashAttribute(
+                "exitoMsg",
+                "Estado del pedido " + pedido.getNumeroOrden() + " actualizado a \"" + pedido.getEstado() + "\".");
+        return "redirect:/admin/pedidos";
+    }
+
+    @GetMapping("/pedidos/archivos/{archivoId}/descargar")
+    public ResponseEntity<Resource> descargarArchivoPedido(@PathVariable Long archivoId) {
+        ArchivoPedido archivo = archivoPedidoRepository.findById(archivoId).orElse(null);
+        if (archivo == null || archivo.getRutaArchivo() == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        try {
+            Path ruta = Paths.get(archivo.getRutaArchivo()).normalize();
+            if (!Files.exists(ruta) || !Files.isReadable(ruta)) {
+                return ResponseEntity.notFound().build();
+            }
+
+            byte[] contenido = Files.readAllBytes(ruta);
+            ByteArrayResource recurso = new ByteArrayResource(contenido);
+
+            String nombreDescarga = (archivo.getNombreOriginal() != null && !archivo.getNombreOriginal().isBlank())
+                    ? archivo.getNombreOriginal()
+                    : archivo.getNombreGuardado();
+
+            MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+            if (archivo.getTipoContenido() != null && !archivo.getTipoContenido().isBlank()) {
+                try {
+                    mediaType = MediaType.parseMediaType(archivo.getTipoContenido());
+                } catch (IllegalArgumentException ignored) {
+                    mediaType = MediaType.APPLICATION_OCTET_STREAM;
+                }
+            }
+
+            return ResponseEntity.ok()
+                    .contentType(mediaType)
+                    .contentLength(contenido.length)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nombreDescarga + "\"")
+                    .body(recurso);
+        } catch (IOException ex) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
     @GetMapping("/roles")
@@ -106,6 +191,90 @@ public class AdminController {
         model.addAttribute("adminActual", obtenerAdminActual(principal));
         model.addAttribute("usuarios", usuarioRepository.findAll());
         return "admin/roles";
+    }
+
+    @GetMapping("/roles/buscar")
+    public String buscarUsuarioParaRoles(
+            Principal principal,
+            @RequestParam(name = "correo", required = false) String correo,
+            Model model) {
+
+        model.addAttribute("adminActual", obtenerAdminActual(principal));
+        String correoExacto = (correo != null) ? correo.trim() : "";
+        model.addAttribute("correoBuscado", correoExacto);
+
+        if (correoExacto.isEmpty()) {
+            model.addAttribute("mensajeError", "Debes ingresar un correo electrónico exacto.");
+            return "admin/roles";
+        }
+
+        Usuario usuario = usuarioRepository.findByCorreoIgnoreCase(correoExacto).orElse(null);
+        if (usuario == null) {
+            model.addAttribute("mensajeError", "No existe ningún usuario con el correo exacto: " + correoExacto);
+            return "admin/roles";
+        }
+
+        model.addAttribute("usuarioEncontrado", usuario);
+        model.addAttribute("permisosActivos", new ArrayList<String>());
+        return "admin/roles";
+    }
+
+    @PostMapping("/roles/guardar")
+    public String guardarRolYPermisos(
+            Principal principal,
+            @RequestParam Long usuarioId,
+            @RequestParam String correo,
+            @RequestParam String rol,
+            @RequestParam(name = "permisos", required = false) List<String> permisos,
+            RedirectAttributes redirectAttributes) {
+
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
+        if (usuario == null) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El usuario seleccionado no existe.");
+            return "redirect:/admin/roles";
+        }
+
+        String rolNormalizado = ("ADMIN".equalsIgnoreCase(rol) || "ADMINISTRADOR".equalsIgnoreCase(rol))
+                ? "ADMIN"
+                : "CLIENTE";
+
+        usuario.setRol(rolNormalizado);
+        usuarioRepository.save(usuario);
+
+        List<String> permisosFinales = "ADMIN".equals(rolNormalizado) && permisos != null
+                ? permisos
+                : new ArrayList<>();
+
+        redirectAttributes.addFlashAttribute("mensajeExito",
+                "Rol actualizado a " + ("ADMIN".equals(rolNormalizado) ? "Administrador" : "Cliente")
+                + " para " + usuario.getCorreo() + ".");
+        redirectAttributes.addFlashAttribute("usuarioEncontrado", usuario);
+        redirectAttributes.addFlashAttribute("correoBuscado", usuario.getCorreo());
+        redirectAttributes.addFlashAttribute("permisosActivos", permisosFinales);
+        return "redirect:/admin/roles/buscar?correo=" + usuario.getCorreo();
+    }
+
+    @PostMapping("/roles/eliminar")
+    public String eliminarUsuarioDesdeRoles(
+            Principal principal,
+            @RequestParam Long usuarioId,
+            @RequestParam(required = false) String correo,
+            RedirectAttributes redirectAttributes) {
+
+        Usuario adminActual = obtenerAdminActual(principal);
+        if (adminActual != null && adminActual.getId().equals(usuarioId)) {
+            redirectAttributes.addFlashAttribute("mensajeError", "No puedes eliminar tu propia cuenta de administrador activa.");
+            return "redirect:/admin/roles";
+        }
+
+        if (usuarioRepository.existsById(usuarioId)) {
+            usuarioRepository.deleteById(usuarioId);
+            redirectAttributes.addFlashAttribute("mensajeExito",
+                    "Usuario " + (correo != null && !correo.isBlank() ? correo : "#" + usuarioId) + " eliminado correctamente.");
+        } else {
+            redirectAttributes.addFlashAttribute("mensajeError", "El usuario no existe o ya fue eliminado.");
+        }
+        return "redirect:/admin/roles";
     }
 
     @GetMapping("/reportes")

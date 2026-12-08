@@ -90,7 +90,18 @@
 
                     <div class="upload-card">
 
-                        <form th:action="@{/upload}"
+                        <div th:if="${mensaje}"
+                             style="margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; background-color: #163322; border: 1px solid #2b6e44; color: #b6f0c8;"
+                             th:text="${mensaje}">
+                        </div>
+
+                        <div th:if="${error}"
+                             style="margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; background-color: #38181c; border: 1px solid #8a2c36; color: #f5b7be;"
+                             th:text="${error}">
+                        </div>
+
+                        <form id="uploadForm"
+                              th:action="@{/upload}"
                               method="post"
                               enctype="multipart/form-data">
 
@@ -100,7 +111,7 @@
                                     <span class="section-number">01</span>
                                     <div>
                                         <h3>Información personal</h3>
-                                        <p>Queremos saber cómo contactarte.</p>
+                                        <p>Tomamos los datos de tu cuenta iniciada para tu solicitud.</p>
                                     </div>
                                 </div>
 
@@ -111,6 +122,8 @@
                                         <input type="text"
                                                id="nombre"
                                                name="nombre"
+                                               th:value="${usuarioActual != null ? usuarioActual.nombre : ''}"
+                                               th:readonly="${usuarioActual != null and usuarioActual.nombre != null and !#strings.isEmpty(usuarioActual.nombre)}"
                                                placeholder="Escribe tu nombre completo"
                                                maxlength="100"
                                                autocomplete="name"
@@ -122,6 +135,8 @@
                                         <input type="tel"
                                                id="telefono"
                                                name="telefono"
+                                               th:value="${usuarioActual != null ? usuarioActual.telefono : ''}"
+                                               th:readonly="${usuarioActual != null and usuarioActual.telefono != null and !#strings.isEmpty(usuarioActual.telefono)}"
                                                placeholder="+506 0000-0000"
                                                maxlength="20"
                                                autocomplete="tel"
@@ -133,6 +148,8 @@
                                         <input type="email"
                                                id="correo"
                                                name="correo"
+                                               th:value="${usuarioActual != null ? usuarioActual.correo : ''}"
+                                               th:readonly="${usuarioActual != null and usuarioActual.correo != null and !#strings.isEmpty(usuarioActual.correo)}"
                                                placeholder="tucorreo@ejemplo.com"
                                                maxlength="150"
                                                autocomplete="email"
@@ -148,7 +165,7 @@
                                     <span class="section-number">02</span>
                                     <div>
                                         <h3>Detalles de tu diseño</h3>
-                                        <p>Cuéntanos qué tienes en mente.</p>
+                                        <p>Estándar de referencia: Pequeño (~5 cm) · Mediano (~10 cm) · Grande (~15 cm).</p>
                                     </div>
                                 </div>
 
@@ -184,43 +201,68 @@
                                         </select>
                                     </div>
 
+                                    <div id="otroServicioGrupo"
+                                         class="upload-form-group full-width"
+                                         style="display: none;">
+                                        <label for="otroServicio">¿Qué tipo de servicio deseas? *</label>
+                                        <input type="text"
+                                               id="otroServicio"
+                                               name="otroServicio"
+                                               maxlength="120"
+                                               placeholder="Escribe qué tipo de servicio necesitas">
+                                    </div>
+
                                     <div class="upload-form-group">
-                                        <label for="cantidad">Cantidad aproximada</label>
+                                        <label for="cantidad">Cantidad aproximada *</label>
 
                                         <input type="number"
                                                id="cantidad"
                                                name="cantidad"
                                                min="1"
                                                max="10000"
-                                               placeholder="Ej. 10">
+                                               placeholder="Ej. 10"
+                                               required>
                                     </div>
 
                                     <div class="upload-form-group">
-                                        <label for="tamano">Tamaño aproximado</label>
+                                        <label for="tamano">Tamaño aproximado *</label>
 
-                                        <select id="tamano" name="tamano">
+                                        <select id="tamano"
+                                                name="tamano"
+                                                required>
 
-                                            <option value="" selected>
-                                                Selecciona el tamaño
+                                            <option value="" disabled selected>
+                                                Selecciona el tamaño (estándar o personalizado)
                                             </option>
 
-                                            <option value="Pequeño">
-                                                Pequeño
+                                            <option value="Pequeño (~5 cm)">
+                                                Pequeño (Estándar ~5 cm / 2")
                                             </option>
 
-                                            <option value="Mediano">
-                                                Mediano
+                                            <option value="Mediano (~10 cm)">
+                                                Mediano (Estándar ~10 cm / 4")
                                             </option>
 
-                                            <option value="Grande">
-                                                Grande
+                                            <option value="Grande (~15 cm)">
+                                                Grande (Estándar ~15 cm / 6")
                                             </option>
 
                                             <option value="Personalizado">
-                                                Personalizado
+                                                Personalizado (Especificar medida)
                                             </option>
 
                                         </select>
+                                    </div>
+
+                                    <div id="tamanoPersonalizadoGrupo"
+                                         class="upload-form-group full-width"
+                                         style="display: none;">
+                                        <label for="tamanoPersonalizado">Tamaño deseado *</label>
+                                        <input type="text"
+                                               id="tamanoPersonalizado"
+                                               name="tamanoPersonalizado"
+                                               maxlength="40"
+                                               placeholder="Ej. 8 cm x 5 cm o 12 cm de alto">
                                     </div>
 
                                     <div class="upload-form-group full-width">
@@ -457,8 +499,54 @@
             <span aria-hidden="true">◉</span>
         </a>
 
-        <!-- MOSTRAR ARCHIVOS SELECCIONADOS -->
+        <!-- VALIDACIONES DINÁMICAS Y ARCHIVOS SELECCIONADOS -->
         <script>
+            const selectServicio = document.getElementById("servicio");
+            const otroServicioGrupo = document.getElementById("otroServicioGrupo");
+            const inputOtroServicio = document.getElementById("otroServicio");
+
+            const selectTamano = document.getElementById("tamano");
+            const tamanoPersonalizadoGrupo = document.getElementById("tamanoPersonalizadoGrupo");
+            const inputTamanoPersonalizado = document.getElementById("tamanoPersonalizado");
+            const uploadForm = document.getElementById("uploadForm");
+
+            function actualizarCamposCondicionales() {
+                const esOtro = selectServicio.value === "Otro";
+                otroServicioGrupo.style.display = esOtro ? "block" : "none";
+                inputOtroServicio.disabled = !esOtro;
+                inputOtroServicio.required = esOtro;
+                if (!esOtro) {
+                    inputOtroServicio.value = "";
+                }
+
+                const esPersonalizado = selectTamano.value === "Personalizado";
+                tamanoPersonalizadoGrupo.style.display = esPersonalizado ? "block" : "none";
+                inputTamanoPersonalizado.disabled = !esPersonalizado;
+                inputTamanoPersonalizado.required = esPersonalizado;
+                if (!esPersonalizado) {
+                    inputTamanoPersonalizado.value = "";
+                }
+            }
+
+            selectServicio.addEventListener("change", actualizarCamposCondicionales);
+            selectTamano.addEventListener("change", actualizarCamposCondicionales);
+            actualizarCamposCondicionales();
+
+            uploadForm.addEventListener("submit", function (event) {
+                actualizarCamposCondicionales();
+
+                if (selectServicio.value === "Otro" && inputOtroServicio.value.trim() === "") {
+                    event.preventDefault();
+                    inputOtroServicio.focus();
+                    return;
+                }
+
+                if (selectTamano.value === "Personalizado" && inputTamanoPersonalizado.value.trim() === "") {
+                    event.preventDefault();
+                    inputTamanoPersonalizado.focus();
+                }
+            });
+
             const inputArchivos = document.getElementById("archivos");
             const listaArchivos = document.getElementById("file-list");
 

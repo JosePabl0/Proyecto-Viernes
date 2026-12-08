@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos | InkSticker</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #0f1115;
+            color: #e6e9ef;
+            margin: 0;
+            padding: 24px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 14px;
+            background-color: #1f2430;
+            color: #e6e9ef;
+            text-decoration: none;
+            border-radius: 6px;
+            border: 1px solid #323949;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background-color: #2a3140;
+        }
+        .btn-primary {
+            background-color: #2b59c3;
+            border-color: #3b6ee0;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: #3668d9;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            background-color: #161922;
+            border: 1px solid #262c3a;
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #232836;
+            vertical-align: top;
+        }
+        th {
+            background-color: #1c212d;
+            color: #aeb7c9;
+            font-weight: 600;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: #242b3b;
+            color: #d6dce8;
+        }
+        .sub-list {
+            margin: 4px 0 0;
+            padding-left: 16px;
+            color: #c5cddc;
+            font-size: 13px;
+        }
+        .empty-msg {
+            padding: 28px;
+            text-align: center;
+            color: #9aa3b5;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-bar">
+        <div>
+            <h1 style="margin: 0 0 4px;">Mis Pedidos</h1>
+            <p style="margin: 0; color: #9aa3b5; font-size: 14px;">
+                Consulta el estado de tus compras en tienda y solicitudes personalizadas.
+            </p>
+        </div>
+        <div class="actions">
+            <a class="btn" th:href="@{/perfil}">← Volver al perfil</a>
+            <a class="btn" th:href="@{/tienda}">Ir a la tienda</a>
+            <a class="btn btn-primary" th:href="@{/upload}">Pedido personalizado</a>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <div class="empty-msg" th:if="${pedidos == null or #lists.isEmpty(pedidos)}">
+            Aún no tienes pedidos registrados con tu cuenta.
+        </div>
+
+        <table th:if="${pedidos != null and !#lists.isEmpty(pedidos)}">
+            <thead>
+            <tr>
+                <th>Orden</th>
+                <th>Tipo</th>
+                <th>Detalle</th>
+                <th>Total</th>
+                <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pedidos}">
+                <td>
+                    <strong th:text="${p.numeroOrden}">ORD-1</strong><br>
+                    <small style="color: #9aa3b5;"
+                           th:text="${p.fechaCreacion != null ? #temporals.format(p.fechaCreacion, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                </td>
+                <td>
+                    <span class="badge" th:text="${p.tipoPedido}">TIENDA</span>
+                    <div style="margin-top: 4px; font-size: 12px; color: #b8c1d1;"
+                         th:if="${p.servicio != null and !#strings.isEmpty(p.servicio)}"
+                         th:text="'Servicio: ' + ${p.servicio}"></div>
+                </td>
+                <td>
+                    <div th:if="${p.descripcion != null and !#strings.isEmpty(p.descripcion)}"
+                         style="font-size: 13px; color: #d6dce8;"
+                         th:text="${p.descripcion}"></div>
+
+                    <ul class="sub-list" th:if="${p.detalles != null and !#lists.isEmpty(p.detalles)}">
+                        <li th:each="d : ${p.detalles}">
+                            <span th:text="${d.nombreProducto}">Producto</span>
+                            × <span th:text="${d.cantidad}">1</span>
+                            — ₡<span th:text="${d.subtotal}">0.00</span>
+                        </li>
+                    </ul>
+
+                    <div style="margin-top: 4px; font-size: 12px; color: #9aa3b5;"
+                         th:if="${p.archivos != null and !#lists.isEmpty(p.archivos)}"
+                         th:text="'Archivos adjuntos: ' + ${#lists.size(p.archivos)}"></div>
+                </td>
+                <td>
+                    <strong>₡<span th:text="${p.total != null ? p.total : 0}">0.00</span></strong>
+                </td>
+                <td>
+                    <span class="badge" th:text="${p.estado}">Pendiente</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
