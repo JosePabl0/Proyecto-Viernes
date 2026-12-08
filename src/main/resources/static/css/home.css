@@ -1526,4 +1526,15 @@ section[id] {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+
+    .nav-links .dropdown-toggle {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+    }
+
+    .nav-links .dropdown-toggle:hover {
+        color: #ad8425;
+    }
 }
