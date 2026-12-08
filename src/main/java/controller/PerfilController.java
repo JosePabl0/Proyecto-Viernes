@@ -1,11 +1,17 @@
 package com.inksticker.controller;
 
+import com.inksticker.entity.Pedido;
 import com.inksticker.entity.Usuario;
+import com.inksticker.repository.PedidoRepository;
 import com.inksticker.repository.UsuarioRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.security.Principal;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,9 +23,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class PerfilController {
 
     private final UsuarioRepository usuarioRepository;
+    private final PedidoRepository pedidoRepository;
 
-    public PerfilController(UsuarioRepository usuarioRepository) {
+    public PerfilController(UsuarioRepository usuarioRepository, PedidoRepository pedidoRepository) {
         this.usuarioRepository = usuarioRepository;
+        this.pedidoRepository = pedidoRepository;
     }
 
     @GetMapping("/perfil")
@@ -38,6 +46,49 @@ public class PerfilController {
         model.addAttribute("usuario", usuario);
 
         return "account/perfil";
+    }
+
+    @GetMapping("/mis-pedidos")
+    public String mostrarMisPedidos(Principal principal, Model model) {
+
+        if (principal == null) {
+            return "redirect:/login";
+        }
+
+        Usuario usuario = buscarUsuario(principal);
+
+        if (usuario == null) {
+            return "redirect:/login?error";
+        }
+
+        Map<Long, Pedido> pedidosUnicos = new LinkedHashMap<>();
+
+        if (usuario.getId() != null) {
+            for (Pedido p : pedidoRepository.findByUsuarioIdOrderByFechaCreacionDesc(usuario.getId())) {
+                if (p.getId() != null) {
+                    pedidosUnicos.put(p.getId(), p);
+                }
+            }
+        }
+
+        if (usuario.getCorreo() != null && !usuario.getCorreo().isBlank()) {
+            for (Pedido p : pedidoRepository.findByClienteCorreoIgnoreCaseOrderByFechaCreacionDesc(usuario.getCorreo())) {
+                if (p.getId() != null) {
+                    pedidosUnicos.putIfAbsent(p.getId(), p);
+                }
+            }
+        }
+
+        List<Pedido> pedidos = pedidosUnicos.values().stream()
+                .sorted(Comparator.comparing(
+                        Pedido::getFechaCreacion,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+
+        model.addAttribute("usuario", usuario);
+        model.addAttribute("pedidos", pedidos);
+
+        return "account/mis-pedidos";
     }
 
     @GetMapping("/perfil/editar")

@@ -42,10 +42,10 @@ También se puede descargar el repositorio desde GitHub mediante **Code > Downlo
 
 ## Configurar MySQL
 
-1. Iniciar MySQL Server.
-2. Crear en MySQL la base de datos que utiliza el proyecto, si todavía no existe.
+1. Iniciar MySQL Server y abre tu conexion.
+2. Ejecuta el archivo inksticker_bd para crear la base de datos y el archivo init para crear los datos de categoria, productos y administrador o bien puedes ejecutar el Script completo todo en uno que incorpora ambos archivos mencionados anteriormente.
 3. Abrir el archivo `src/main/resources/application.properties`.
-4. Configurar la URL de conexión, el nombre de usuario y la contraseña correspondientes a la instalación local de cada integrante.
+5. Configurar la URL de conexión, el nombre de usuario y la contraseña correspondientes a la conexion SQL del integrante.
 
 Ejemplo de configuración (los valores son ilustrativos; conservar las demás propiedades que ya tenga el proyecto):
 

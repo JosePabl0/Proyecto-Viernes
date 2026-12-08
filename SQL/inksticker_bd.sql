@@ -117,6 +117,7 @@ CREATE TABLE pedidos (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     codigo_orden VARCHAR(30) NOT NULL UNIQUE,
     usuario_id BIGINT NOT NULL,
+    tipo_pedido VARCHAR(25) NOT NULL DEFAULT 'TIENDA',
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(50) NOT NULL DEFAULT 'Pendiente',
     nombre_receptor VARCHAR(120) NOT NULL,
@@ -127,7 +128,10 @@ CREATE TABLE pedidos (
     direccion_entrega VARCHAR(500) NOT NULL,
     metodo_pago VARCHAR(60) NOT NULL,
     costo_envio DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    total DECIMAL(10, 2) NOT NULL,
+    total DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    servicio VARCHAR(80),
+    tamano VARCHAR(50),
+    descripcion VARCHAR(1500),
     notas VARCHAR(500),
     CONSTRAINT fk_pedido_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
@@ -174,10 +178,3 @@ CREATE TABLE banners (
     orden INT NOT NULL DEFAULT 1,
     activo BOOLEAN NOT NULL DEFAULT TRUE
 );
-
--- ==========================================================
--- 6. Otorgar permisos de administrador a una cuneta creada como usuario
--- ==========================================================
-UPDATE usuarios
-SET rol = 'ADMIN'
-WHERE correo = 'correo del usuario aqui';
