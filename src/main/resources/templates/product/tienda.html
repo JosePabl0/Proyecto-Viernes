@@ -6,6 +6,7 @@
 
         <title>Tienda | InkSticker</title>
 
+        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
         <link rel="stylesheet" th:href="@{/css/home.css}">
         <link rel="stylesheet" th:href="@{/css/tienda.css}">
     </head>
@@ -38,20 +39,28 @@
                     </a>
 
                     <div class="nav-links">
-                        <a th:href="@{/}">Inicio</a>
-                        <a th:href="@{/tienda}">Tienda</a>
-                        <a th:href="@{/upload}">Upload</a>
-                        <a th:href="@{/#nosotros}">Conozcámonos</a>
-                        <a th:href="@{/carrito}">Carrito</a>
-                        <a th:href="@{/cuenta}">Cuenta</a>
-                        <a th:href="@{/#consultas}">Consultas</a>
-                        <a th:href="@{/}" title="Traducción próximamente">English</a>
+                        <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                        <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                        <a th:href="@{/upload}">[[#{menu.upload}]]</a>
+                        <a th:href="@{/#nosotros}">[[#{menu.nosotros}]]</a>
+                        <a th:href="@{/carrito}">[[#{menu.carrito}]]</a>
+                        <a th:href="@{/cuenta}">[[#{menu.cuenta}]]</a>
+                        <a th:href="@{/#consultas}">[[#{menu.consultas}]]</a>
+                        <div class="dropdown">
+                            <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                                [[#{menu.idioma}]]
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="?lang=es">Español</a></li>
+                                <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                            </ul>
+                        </div>
 
                         <a class="button button-gold nav-cta"
                            href="https://wa.me/50684743842"
                            target="_blank"
                            rel="noopener noreferrer">
-                            Cotizar por WhatsApp
+                            [[#{menu.cotizar}]]
                         </a>
                     </div>
 
@@ -69,15 +78,12 @@
 
                     <span class="eyebrow">INKSTICKER STORE</span>
 
-                    <h1>TIENDA</h1>
+                    <h1>[[#{tienda.titulo}]]</h1>
 
-                    <h2>Explora algunos de nuestros productos más vendidos</h2>
+                    <h2>[[#{tienda.subtitulo}]]</h2>
 
                     <p>
-                        Encuentra una selección de productos, herramientas y
-                        accesorios pensados para acompañar tu creatividad.
-                        Explora nuestras categorías y descubre todo lo que
-                        tenemos disponible para ti.
+                        [[#{tienda.texto}]]
                     </p>
 
                 </section>
@@ -118,28 +124,25 @@
 
                     <article class="benefit-card">
                         <div class="benefit-icon">✓</div>
-                        <h3>Compra fácil y seguro</h3>
+                        <h3>[[#{tienda.beneficio1.titulo}]]</h3>
                         <p>
-                            Explora nuestros productos y realiza tus consultas
-                            de manera sencilla.
+                            [[#{tienda.beneficio1.texto}]]
                         </p>
                     </article>
 
                     <article class="benefit-card">
                         <div class="benefit-icon">✆</div>
-                        <h3>¿Necesitas ayuda?</h3>
+                        <h3>[[#{tienda.beneficio2.titulo}]]</h3>
                         <p>
-                            Estamos disponibles para orientarte y ayudarte
-                            a encontrar lo que necesitas.
+                            [[#{tienda.beneficio2.texto}]]
                         </p>
                     </article>
 
                     <article class="benefit-card">
                         <div class="benefit-icon">◇</div>
-                        <h3>Garantías fáciles</h3>
+                        <h3>[[#{tienda.beneficio3.titulo}]]</h3>
                         <p>
-                            Queremos ofrecerte una experiencia de compra
-                            clara y satisfactoria.
+                            [[#{tienda.beneficio3.texto}]]
                         </p>
                     </article>
 
@@ -154,7 +157,7 @@
                 <section class="category-products-heading container">
 
                     <a class="back-to-categories" th:href="@{/tienda}">
-                        ← Volver a categorías
+                        ← [[#{tienda.volverCategorias}]]
                     </a>
 
                     <span class="eyebrow">INKSTICKER STORE</span>
@@ -219,7 +222,7 @@
 
                                     <a class="button button-gold"
                                        th:href="@{/producto/{id}(id=${producto.id})}">
-                                        Ver producto
+                                        [[#{tienda.verProducto}]]
                                     </a>
 
                                 </div>
@@ -235,15 +238,14 @@
                     <div class="empty-products"
                          th:if="${productos == null or productos.isEmpty()}">
 
-                        <h2>Próximamente</h2>
+                        <h2>[[#{tienda.proximamente}]]</h2>
 
                         <p>
-                            Todavía no hay productos disponibles en esta categoría.
-                            Estamos preparando nuevas opciones para ti.
+                            [[#{tienda.sinProductos}]]
                         </p>
 
                         <a th:href="@{/tienda}" class="button button-gold">
-                            Ver todas las categorías
+                            [[#{tienda.verCategorias}]]
                         </a>
 
                     </div>
@@ -256,7 +258,7 @@
                         <a th:if="${!productos.first}"
                            th:href="@{/tienda(pagina=${productos.number - 1},
                            categoria=${categoria})}">
-                            ← Anterior
+                            ← [[#{tienda.anterior}]]
                         </a>
 
                         <span th:each="numero : ${#numbers.sequence(
@@ -275,7 +277,7 @@
                         <a th:if="${!productos.last}"
                            th:href="@{/tienda(pagina=${productos.number + 1},
                            categoria=${categoria})}">
-                            Siguiente →
+                            [[#{tienda.siguiente}]] →
                         </a>
 
                     </nav>
@@ -297,14 +299,15 @@
                     <span>Ink<span class="brand-highlight">Sticker</span></span>
                 </a>
 
-                <p>Creatividad, ideas y diseños personalizados.</p>
+                <p>[[#{footer.lema}]]</p>
 
                 <div class="footer-links">
-                    <a th:href="@{/}">Inicio</a>
-                    <a th:href="@{/tienda}">Tienda</a>
-                    <a th:href="@{/#nosotros}">Nosotros</a>
-                    <a th:href="@{/#ubicacion}">Ubicación</a>
-                    <a th:href="@{/}" title="Traducción próximamente">English</a>
+                    <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                    <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                    <a th:href="@{/#nosotros}">[[#{footer.nosotros}]]</a>
+                    <a th:href="@{/#ubicacion}">[[#{footer.ubicacion}]]</a>
+                    <a href="?lang=es">Español</a>
+                    <a href="?lang=en">English</a>
                 </div>
 
             </div>
@@ -314,7 +317,7 @@
                     <p>
                         © 2026 InkSticker.
                         <span> | </span>
-                        Contenido de demostración sujeto a actualización.
+                        [[#{footer.aviso}]]
                     </p>
                 </div>
             </div>
@@ -330,5 +333,6 @@
             <span>◉</span>
         </a>
 
+        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     </body>
 </html>

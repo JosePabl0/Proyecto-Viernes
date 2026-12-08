@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
     <head>
@@ -32,10 +31,19 @@
 
                 <div class="collapse navbar-collapse" id="menu">
                     <div class="navbar-nav ms-auto nav-links">
-                        <a th:href="@{/}">INICIO</a>
-                        <a th:href="@{/tienda}">TIENDA</a>
-                        <a th:href="@{/cuenta}">MI CUENTA</a>
-                        <a th:href="@{/carrito}">CARRITO</a>
+                        <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                        <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                        <a th:href="@{/cuenta}">[[#{menu.miCuenta}]]</a>
+                        <a th:href="@{/carrito}">[[#{menu.carrito}]]</a>
+                        <div class="dropdown">
+                            <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                                [[#{menu.idioma}]]
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="?lang=es">Español</a></li>
+                                <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                            </ul>
+                        </div>
                     </div>
         </div>
         </div>
@@ -48,11 +56,11 @@
 
                 <!-- ENCABEZADO -->
                 <div class="cart-heading">
-                    <span class="cart-eyebrow">TU SELECCIÓN PERSONAL</span>
+                    <span class="cart-eyebrow">[[#{carrito.eyebrow}]]</span>
 
-                    <h1>Mi carrito<span class="cart-title-dot">.</span></h1>
+                    <h1>[[#{carrito.titulo}]]<span class="cart-title-dot">.</span></h1>
 
-                    <p>Revisa cuidadosamente tus productos antes de continuar.</p>
+                    <p>[[#{carrito.texto}]]</p>
                 </div>
 
                 <!-- MENSAJES -->
@@ -71,17 +79,16 @@
                         <span>✦</span>
                     </div>
 
-                    <span class="cart-eyebrow">AÚN NO HAY PRODUCTOS</span>
+                    <span class="cart-eyebrow">[[#{carrito.vacio.eyebrow}]]</span>
 
-                    <h2>Tu carrito está vacío</h2>
+                    <h2>[[#{carrito.vacio.titulo}]]</h2>
 
                     <p>
-                        Descubre nuestra colección y encuentra diseños
-                        que expresen tu estilo.
+                        [[#{carrito.vacio.texto}]]
                     </p>
 
                     <a th:href="@{/tienda}" class="cart-primary-link">
-                        EXPLORAR LA TIENDA <span>→</span>
+                        [[#{carrito.explorar}]] <span>→</span>
                     </a>
 
                 </section>
@@ -93,11 +100,11 @@
                     <section class="col-lg-8 cart-products-section">
 
                         <div class="cart-products-header">
-                            <span>PRODUCTOS SELECCIONADOS</span>
+                            <span>[[#{carrito.seleccionados}]]</span>
 
                             <span>
                                 <span th:text="${cantidadProductos}">0</span>
-                                <span> artículo(s)</span>
+                                <span> [[#{carrito.articulos}]]</span>
                             </span>
                         </div>
 
@@ -134,7 +141,7 @@
 
                                 <div class="cart-product-unit-price">
                                     ₡<span th:text="${#numbers.formatDecimal(item.producto.precio, 1, 'POINT', 2, 'COMMA')}"></span>
-                                    <span class="cart-price-caption"> / unidad</span>
+                                    <span class="cart-price-caption"> / [[#{carrito.unidad}]]</span>
                                 </div>
 
                             </div>
@@ -152,7 +159,7 @@
                                     <input type="hidden" name="productoId"
                                            th:value="${item.producto.id}">
 
-                                    <label class="cart-quantity-label">CANTIDAD</label>
+                                    <label class="cart-quantity-label">[[#{carrito.cantidad}]]</label>
 
                                     <div class="cart-quantity-control">
 
@@ -190,7 +197,7 @@
                                            th:value="${item.producto.id}">
 
                                     <button type="submit" class="cart-delete-button">
-                                        <span>×</span> Eliminar producto
+                                        <span>×</span> [[#{carrito.eliminar}]]
                                     </button>
 
                                 </form>
@@ -203,7 +210,7 @@
                         <div class="cart-bottom-actions">
 
                             <a th:href="@{/tienda}" class="cart-continue-link">
-                                <span>←</span> Seguir explorando
+                                <span>←</span> [[#{carrito.seguir}]]
                             </a>
 
                             <form th:action="@{/carrito/vaciar}" method="post">
@@ -213,7 +220,7 @@
                                        th:value="${_csrf.token}">
 
                                 <button type="submit" class="cart-clear-button">
-                                    Vaciar carrito
+                                    [[#{carrito.vaciar}]]
                                 </button>
 
                             </form>
@@ -227,14 +234,14 @@
 
                         <div class="cart-summary-card">
 
-                            <span class="cart-summary-eyebrow">TU PEDIDO</span>
+                            <span class="cart-summary-eyebrow">[[#{carrito.pedido}]]</span>
 
-                            <h2>Resumen de compra</h2>
+                            <h2>[[#{carrito.resumen}]]</h2>
 
                             <div class="cart-summary-divider"></div>
 
                             <div class="cart-summary-row">
-                                <span>Artículos</span>
+                                <span>[[#{carrito.articulosResumen}]]</span>
 
                                 <span th:text="${cantidadProductos}">0</span>
                             </div>
@@ -258,20 +265,20 @@
                             <button type="button" class="cart-checkout-button"
                                     disabled
                                     title="El proceso de compra se implementará próximamente.">
-                                CONTINUAR CON LA COMPRA
+                                [[#{carrito.continuar}]]
                                 <span>→</span>
                             </button>
 
                             <div class="cart-summary-note">
                                 <span>✦</span>
-                                <p>El proceso de pago estará disponible próximamente.</p>
+                                <p>[[#{carrito.pagoProximamente}]]</p>
                             </div>
 
                         </div>
 
                         <div class="cart-security-note">
                             <span>◆</span>
-                            <p>InkSticker · Diseños que expresan tu estilo.</p>
+                            <p>InkSticker · [[#{comun.lemaEstilo}]]</p>
                         </div>
 
                     </aside>
@@ -285,7 +292,7 @@
         <!-- FOOTER -->
         <footer class="site-footer cart-footer">
             <div class="footer-bottom">
-                <p>© 2026 InkSticker - Diseños que expresan tu estilo.</p>
+                <p>© 2026 InkSticker - [[#{comun.lemaEstilo}]]</p>
             </div>
         </footer>
 

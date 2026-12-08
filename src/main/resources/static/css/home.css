@@ -1527,6 +1527,8 @@ section[id] {
         transition-duration: 0.01ms !important;
     }
 
+
+}
     .nav-links .dropdown-toggle {
         font-size: 10px;
         font-weight: 800;
@@ -1537,4 +1539,3 @@ section[id] {
     .nav-links .dropdown-toggle:hover {
         color: #ad8425;
     }
-}
