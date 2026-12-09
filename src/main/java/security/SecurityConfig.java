@@ -107,11 +107,13 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/admin", "/admin/**")
                     .hasRole("ADMIN")
-                .requestMatchers(
+                    .requestMatchers(
                     "/perfil",
                     "/perfil/**",
-                    "/pedido/**"
-                ).authenticated()
+                    "/pedido/**",
+                    "/carrito/confirmar",
+                    "/carrito/pago"
+                    ).authenticated()
                 .anyRequest().permitAll()
             )
             .formLogin(form -> form

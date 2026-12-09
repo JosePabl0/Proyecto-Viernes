@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.UUID;
 
 @Controller
 @RequestMapping("/carrito")
@@ -143,13 +144,80 @@ public class CarritoController {
             return "redirect:/login";
         }
 
-        // Sesión verificada: queda listo para conectar con la pasarela de pagos.
-        redirectAttributes.addFlashAttribute(
-                "mensaje",
-                "Sesión verificada. El botón está habilitado y listo para conectarse con la pasarela de pagos.");
-        return "redirect:/carrito";
+        return "redirect:/carrito/pago";
     }
 
+    @GetMapping("/pago")
+    public String mostrarPago(Principal principal, Model model) {
+
+        if (principal == null) {
+            return "redirect:/login";
+        }
+
+        if (carritoService.obtenerItems().isEmpty()) {
+            return "redirect:/carrito";
+        }
+
+        model.addAttribute("total", carritoService.calcularTotal());
+        model.addAttribute("items", carritoService.obtenerItems());
+
+        return "cart/pago";
+    }
+    // Procesar el pago
+
+    @PostMapping("/pago")
+    public String procesarPago(
+            @RequestParam String metodoPago,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
+        if (principal == null) {
+            return "redirect:/login";
+        }
+
+        if (carritoService.obtenerItems().isEmpty()) {
+            return "redirect:/carrito";
+        }
+
+        Optional<Usuario> usuarioOpt
+                = usuarioRepository.findByCorreoIgnoreCase(principal.getName());
+
+        if (usuarioOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+
+        // Validar el metodo de pago
+        String metodo;
+
+        if ("TARJETA".equals(metodoPago)) {
+            metodo = "Tarjeta";
+        } else if ("SINPE".equals(metodoPago)) {
+            metodo = "SINPE Movil";
+        } else {
+            redirectAttributes.addFlashAttribute(
+                    "error", "Metodo de pago no valido.");
+
+            return "redirect:/carrito/pago";
+        }
+
+        // Generar referencia de la transaccion
+        String codigoTransaccion = "SIM-"
+                + UUID.randomUUID().toString().substring(0, 12);
+
+        // Registrar el pedido
+        Pedido pedido = registrarPedidoPagado(
+                usuarioOpt.get(),
+                metodo,
+                codigoTransaccion);
+
+        redirectAttributes.addFlashAttribute(
+                "mensaje",
+                "¡Pago exitoso! Tu pedido "
+                + pedido.getCodigoOrden()
+                + " ha sido registrado correctamente.");
+
+        return "redirect:/carrito";
+    }
     /**
      * Método auxiliar listo para invocar desde el flujo/pasarela de pagos
      * cuando el pago del usuario haya sido confirmado como aprobado.
