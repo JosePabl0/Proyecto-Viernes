@@ -437,7 +437,6 @@
     color: var(--gold);
 }
 
-/* Forzar color oscuro en títulos sobre fondo claro */
 .seccion-titulo-claro {
     color: #171717 !important;
     font-size: 28px !important;
@@ -592,8 +591,6 @@
     flex-direction: column;
 }
 
-/* ESTRUCTURA PRINCIPAL */
-
 .product-detail-main {
     flex: 1;
     width: 100%;
@@ -603,8 +600,6 @@
     padding-top: 45px;
     padding-bottom: 90px;
 }
-
-/* VOLVER A LA TIENDA */
 
 .product-back-container {
     margin-bottom: 30px;
@@ -628,8 +623,6 @@
     font-size: 20px;
 }
 
-/* GALERÍA */
-
 .product-detail-gallery {
     background: var(--dark-card);
     border: 1px solid var(--border-dark);
@@ -646,8 +639,6 @@
     border-radius: calc(var(--radius) - 4px);
     background: #242424;
 }
-
-/* INFORMACIÓN DEL PRODUCTO */
 
 .product-detail-content {
     padding: 12px 8px 12px 15px;
@@ -708,8 +699,6 @@
     margin: 25px 0;
 }
 
-/* CANTIDAD */
-
 .product-purchase-form {
     margin-top: 25px;
 }
@@ -755,8 +744,6 @@
     font-size: 13px;
 }
 
-/* BOTÓN AGREGAR AL CARRITO */
-
 .product-add-cart-button {
     display: flex;
     align-items: center;
@@ -785,8 +772,6 @@
     box-shadow: 0 5px 20px rgba(198, 164, 91, 0.12);
 }
 
-/* BOTÓN VER CARRITO */
-
 .product-view-cart-button {
     display: flex;
     align-items: center;
@@ -814,8 +799,6 @@
     border-color: var(--gold);
 }
 
-/* BENEFICIOS */
-
 .product-benefits {
     display: flex;
     flex-direction: column;
@@ -842,8 +825,6 @@
     color: var(--gold);
     font-size: 15px;
 }
-
-/* SECCIONES */
 
 .product-specifications {
     margin-top: 85px;
@@ -875,8 +856,6 @@
     line-height: 1.8;
     margin-bottom: 0;
 }
-
-/* INFORMACIÓN TÉCNICA */
 
 .specifications-card {
     background: var(--dark-card);
@@ -910,8 +889,6 @@
     font-weight: 600;
     text-align: right;
 }
-
-/* PRODUCTOS RECOMENDADOS */
 
 .product-recommendations {
     margin-top: 90px;
@@ -989,14 +966,10 @@
     color: var(--gold);
 }
 
-/* FOOTER */
-
 .product-detail-footer {
     width: 100%;
     margin-top: auto;
 }
-
-/* RESPONSIVE */
 
 @media (max-width: 991px) {
 
@@ -1062,11 +1035,6 @@
 }
 
 
-
-
-
-
-
 /* =====================================================
    INKSTICKER - CARRITO DE COMPRAS
    ===================================================== */
@@ -1087,8 +1055,6 @@
 .cart-wrapper {
     max-width: 1240px;
 }
-
-/* ENCABEZADO */
 
 .cart-heading {
     margin-bottom: 48px;
@@ -1121,8 +1087,6 @@
     margin-top: 13px;
 }
 
-/* ALERTAS */
-
 .cart-alert {
     padding: 16px 20px;
     margin-bottom: 25px;
@@ -1141,8 +1105,6 @@
     border: 1px solid rgba(170, 60, 60, 0.35);
     color: #e59b9b;
 }
-
-/* CARRITO VACÍO */
 
 .cart-empty {
     text-align: center;
@@ -1198,8 +1160,6 @@
     color: #111111;
 }
 
-/* ENCABEZADO DE PRODUCTOS */
-
 .cart-products-header {
     display: flex;
     justify-content: space-between;
@@ -1211,8 +1171,6 @@
     font-size: 11px;
     letter-spacing: 1.5px;
 }
-
-/* TARJETAS DE PRODUCTOS */
 
 .cart-product-card {
     display: grid;
@@ -1282,8 +1240,6 @@
     font-size: 11px;
 }
 
-/* CANTIDAD */
-
 .cart-quantity-label {
     display: block;
     color: #888888;
@@ -1318,8 +1274,6 @@
     box-shadow: inset 0 0 0 1px var(--gold, #c9a44c);
 }
 
-/* Ocultar flechas nativas del input numérico en Chrome */
-
 .cart-quantity-control input::-webkit-inner-spin-button,
 .cart-quantity-control input::-webkit-outer-spin-button {
     opacity: 0.5;
@@ -1341,8 +1295,6 @@
     background: var(--gold, #c9a44c);
     color: #111111;
 }
-
-/* SUBTOTAL Y ELIMINAR */
 
 .cart-product-subtotal-label {
     color: #777777;
@@ -1379,8 +1331,6 @@
 .cart-delete-button:hover {
     color: #d47b7b;
 }
-
-/* ACCIONES INFERIORES */
 
 .cart-bottom-actions {
     display: flex;
@@ -1420,8 +1370,6 @@
 .cart-clear-button:hover {
     color: #d47b7b;
 }
-
-/* RESUMEN DE COMPRA */
 
 .cart-summary-section {
     align-self: flex-start;
@@ -1491,7 +1439,7 @@
     width: 100%;
     padding: 17px 20px;
     margin-top: 25px;
-    background: #c9a44c;
+    background: var(--gold, #c9a44c);
     border: none;
     border-radius: 3px;
     color: #111111;
@@ -1500,6 +1448,22 @@
     letter-spacing: 1px;
     opacity: 0.45;
     cursor: not-allowed;
+    pointer-events: none;
+    transition: opacity 0.25s ease, background 0.25s ease, transform 0.2s ease;
+}
+
+.cart-checkout-button--ready {
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    background: var(--gold, #c9a44c);
+    color: #111111;
+}
+
+.cart-checkout-button--ready:hover {
+    background: var(--gold-hover, #e0bd68);
+    color: #111111;
+    transform: translateY(-1px);
 }
 
 .cart-checkout-button span {
@@ -1547,14 +1511,10 @@
     margin: 0;
 }
 
-/* FOOTER */
-
 .cart-footer {
     width: 100%;
     margin-top: auto;
 }
-
-/* RESPONSIVE: TABLET */
 
 @media (max-width: 991px) {
 
@@ -1609,8 +1569,6 @@
     }
 
 }
-
-/* RESPONSIVE: MÓVIL */
 
 @media (max-width: 576px) {
 

@@ -255,20 +255,44 @@
                                 </span>
                             </div>
 
-                            <form th:action="@{/carrito/confirmar}" method="post">
-                                <input type="hidden"
-                                       th:name="${_csrf.parameterName}"
-                                       th:value="${_csrf.token}">
+                            <!-- Cuando el usuario está logueado: botón habilitado y sin aviso de iniciar sesión -->
+                            <div th:if="${usuarioLogueado}">
+                                <form th:action="@{/carrito/confirmar}" method="post">
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}">
 
-                                <button type="submit" class="cart-checkout-button">
+                                    <button type="submit" class="cart-checkout-button cart-checkout-button--ready">
+                                        CONFIRMAR PEDIDO
+                                        <span>→</span>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Cuando NO ha iniciado sesión: botón deshabilitado y aviso de iniciar sesión -->
+                            <div th:unless="${usuarioLogueado}">
+                                <button type="button"
+                                        class="cart-checkout-button"
+                                        disabled
+                                        aria-disabled="true">
                                     CONFIRMAR PEDIDO
                                     <span>→</span>
                                 </button>
-                            </form>
+
+                                <div class="cart-summary-note">
+                                    <span>✦</span>
+                                    <p>
+                                        Inicia sesión para habilitar la confirmación de compra.
+                                        <a th:href="@{/login}" style="color: var(--gold, #c9a44c); text-decoration: underline;">
+                                            Iniciar sesión
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
 
                             <div class="cart-summary-note">
                                 <span>✦</span>
-                                <p>Tu pedido quedará registrado en el sistema y podrás consultarlo en Mis Pedidos.</p>
+                                <p>Al confirmar, pasarás al pago y tu pedido se registrará al aprobarse.</p>
                             </div>
 
                         </div>

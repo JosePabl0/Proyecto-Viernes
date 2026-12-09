@@ -3,100 +3,152 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo Admin (HU-16) | InkSticker</title>
+    <title>Gestión de Catálogo | InkSticker Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .admin-main {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .btn-gold-solid {
+            background-color: #e5b342;
+            border-color: #e5b342;
+            color: #111315;
+            font-weight: 700;
+        }
+        .btn-gold-solid:hover {
+            background-color: #f3c453;
+            border-color: #f3c453;
+            color: #111315;
+        }
+        .btn-gold-outline {
+            background-color: rgba(229, 179, 66, 0.14);
+            border: 1px solid #e5b342;
+            color: #f3c453;
+            font-weight: 600;
+        }
+        .btn-gold-outline:hover {
+            background-color: #e5b342;
+            color: #111315;
+        }
+        .table-catalogo-dark {
+            --bs-table-bg: #0b111a;
+            --bs-table-color: #f1f5f9;
+            --bs-table-hover-bg: rgba(229, 179, 66, 0.08);
+            --bs-table-hover-color: #ffffff;
+            --bs-table-border-color: rgba(255, 255, 255, 0.1);
+        }
+        .table-catalogo-dark thead th {
+            background-color: #121b28;
+            color: #e5b342;
+            border-bottom: 1px solid rgba(229, 179, 66, 0.35);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .cat-thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid rgba(229, 179, 66, 0.35);
+            background-color: #090d12;
+        }
+        .page-btn-gold {
+            background-color: #121b28;
+            border: 1px solid rgba(229, 179, 66, 0.35);
+            color: #f1f5f9;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+        }
+        .page-btn-gold:hover:not(:disabled) {
+            background-color: rgba(229, 179, 66, 0.2);
+            border-color: #e5b342;
+            color: #f3c453;
+        }
+        .page-btn-gold.active {
+            background-color: #e5b342;
+            border-color: #e5b342;
+            color: #111315;
+            font-weight: 700;
+        }
+        .page-btn-gold:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        #seccionCategoriasAdmin {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+    </style>
 </head>
-<body class="bg-dark text-light">
+<body class="admin-body">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary sticky-top">
-    <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold text-info" th:href="@{/admin}">
-            <i class="bi bi-shield-lock-fill me-2"></i>InkSticker Admin
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="adminNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 small">
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/admin}">
-                        <i class="bi bi-speedometer2 me-1"></i>Panel
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active text-info fw-semibold" th:href="@{/admin/catalogo}">
-                        <i class="bi bi-box-seam me-1"></i>Catálogo (HU-16)
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/admin/estudio}">
-                        <i class="bi bi-shop me-1"></i>Estudio (HU-19)
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/admin/banners}">
-                        <i class="bi bi-images me-1"></i>Banners (HU-20)
-                    </a>
-                </li>
-            </ul>
-            <a class="btn btn-sm btn-outline-info" th:href="@{/}">
-                <i class="bi bi-box-arrow-up-right me-1"></i>Ver tienda
-            </a>
+<div th:replace="~{fragments/admin-topbar :: topbar(${adminActual != null ? adminActual.nombre : 'Admin'}, ${avisosSistema})}"></div>
+
+<div class="admin-wrapper">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('catalogo')}"></div>
+
+    <main class="admin-main">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Gestión de Catálogo · Productos y Categorías</h1>
+                <p class="text-secondary mb-0 small">
+                    Crea, edita, activa o desactiva y elimina productos y categorías del catálogo.
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/catalogo}" class="btn btn-gold-outline btn-sm px-3 py-2">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar filtros / Nuevo
+                </a>
+                <a th:href="@{/admin}" class="btn btn-outline-light btn-sm px-3 py-2">
+                    <i class="bi bi-arrow-left me-1"></i>Volver al panel
+                </a>
+            </div>
         </div>
-    </div>
-</nav>
 
-<main class="container-fluid px-4 py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
-        <div>
-            <h1 class="h4 mb-0 fw-bold">Gestión de Catálogo · Productos y Categorías</h1>
-            <small class="text-secondary">HU-16 · Crear, editar, activar/desactivar y eliminar ítems del catálogo</small>
+        <div th:if="${exitoMsg}" class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            <span th:text="${exitoMsg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-        <a th:href="@{/admin/catalogo}" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar filtros / Nuevo
-        </a>
-    </div>
 
-    <div th:if="${exitoMsg}" class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
-        <i class="bi bi-check-circle-fill me-1"></i>
-        <span th:text="${exitoMsg}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+        <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <span th:text="${errorMsg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
 
-    <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-1"></i>
-        <span th:text="${errorMsg}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-
-    <!-- SECCION PRODUCTOS -->
-    <div class="row g-4 mb-5">
-        <div class="col-lg-4">
-            <div class="card bg-black border-secondary">
-                <div class="card-header border-secondary fw-semibold small text-info">
-                    <i class="bi bi-plus-square me-1"></i>
-                    <span th:text="${productoForm.id != null} ? 'Editar Producto #' + ${productoForm.id} : 'Nuevo Producto'">Nuevo Producto</span>
-                </div>
-                <div class="card-body small">
-                    <form th:action="@{/admin/productos/guardar}" th:object="${productoForm}" method="post">
+        <!-- SECCIÓN PRODUCTOS -->
+        <div class="row g-4 mb-4 align-items-stretch">
+            <div class="col-lg-4 d-flex">
+                <div class="ink-dark-card p-3 w-100">
+                    <div class="fw-semibold small text-warning mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-plus-square me-1"></i>
+                        <span th:text="${productoForm != null && productoForm.id != null} ? 'Editar Producto #' + ${productoForm.id} : 'Nuevo Producto'">Nuevo Producto</span>
+                    </div>
+                    <form th:action="@{/admin/productos/guardar}" th:object="${productoForm}" method="post" class="small">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input type="hidden" th:field="*{id}"/>
 
                         <div class="mb-2">
-                            <label class="form-label text-secondary">Nombre</label>
+                            <label class="form-label text-light">Nombre</label>
                             <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary"
                                    th:field="*{nombre}" required placeholder="Ej. Pack Stickers Cyberpunk">
                         </div>
 
                         <div class="row g-2 mb-2">
                             <div class="col-6">
-                                <label class="form-label text-secondary">Precio</label>
+                                <label class="form-label text-light">Precio</label>
                                 <input type="number" step="0.01" min="0"
                                        class="form-control form-control-sm bg-dark text-light border-secondary"
                                        th:field="*{precio}" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label text-secondary">Etiqueta</label>
+                                <label class="form-label text-light">Etiqueta</label>
                                 <input type="text"
                                        class="form-control form-control-sm bg-dark text-light border-secondary"
                                        th:field="*{etiqueta}" placeholder="Ej. Nuevo">
@@ -105,13 +157,13 @@
 
                         <div class="row g-2 mb-2">
                             <div class="col-6">
-                                <label class="form-label text-secondary">Material</label>
+                                <label class="form-label text-light">Material</label>
                                 <input type="text"
                                        class="form-control form-control-sm bg-dark text-light border-secondary"
                                        th:field="*{material}" placeholder="Ej. Vinilo mate">
                             </div>
                             <div class="col-6">
-                                <label class="form-label text-secondary">Medidas</label>
+                                <label class="form-label text-light">Medidas</label>
                                 <input type="text"
                                        class="form-control form-control-sm bg-dark text-light border-secondary"
                                        th:field="*{medidas}" placeholder="Ej. 8x8 cm">
@@ -119,7 +171,7 @@
                         </div>
 
                         <div class="mb-2">
-                            <label class="form-label text-secondary">Categoría</label>
+                            <label class="form-label text-light">Categoría</label>
                             <select name="categoriaId" class="form-select form-select-sm bg-dark text-light border-secondary" required>
                                 <option value="">-- Selecciona --</option>
                                 <option th:each="cat : ${categorias}"
@@ -131,195 +183,287 @@
                         </div>
 
                         <div class="mb-2">
-                            <label class="form-label text-secondary">Ruta o URL de imagen</label>
+                            <label class="form-label text-light">Ruta o URL de imagen</label>
                             <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary"
                                    th:field="*{imagen}" placeholder="/images/sticker1.png">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label text-secondary">Descripción</label>
+                            <label class="form-label text-light">Descripción</label>
                             <textarea rows="2" class="form-control form-control-sm bg-dark text-light border-secondary"
                                       th:field="*{descripcion}" placeholder="Detalles del diseño o acabado..."></textarea>
                         </div>
 
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="prodActivo" th:field="*{activo}">
-                            <label class="form-check-label" for="prodActivo">Producto activo en tienda</label>
+                            <label class="form-check-label text-light" for="prodActivo">Producto activo en tienda</label>
                         </div>
 
-                        <button type="submit" class="btn btn-sm btn-info text-dark fw-semibold w-100">
+                        <button type="submit" class="btn btn-sm btn-gold-solid w-100 py-2">
                             <i class="bi bi-save me-1"></i>Guardar Producto
                         </button>
                     </form>
                 </div>
             </div>
-        </div>
 
-        <div class="col-lg-8">
-            <div class="card bg-black border-secondary">
-                <div class="card-header border-secondary">
-                    <form th:action="@{/admin/catalogo}" method="get" class="row g-2 align-items-center">
-                        <div class="col-md-5">
-                            <input type="text" name="buscar" th:value="${buscarFiltro}"
-                                   class="form-control form-control-sm bg-dark text-light border-secondary"
-                                   placeholder="Buscar producto por nombre...">
-                        </div>
-                        <div class="col-md-4">
-                            <select name="categoriaId" class="form-select form-select-sm bg-dark text-light border-secondary">
-                                <option value="">Todas las categorías</option>
-                                <option th:each="cat : ${categorias}"
-                                        th:value="${cat.id}"
-                                        th:text="${cat.nombre}"
-                                        th:selected="${categoriaFiltroId != null && categoriaFiltroId == cat.id}">
-                                </option>
-                            </select>
-                        </div>
-                        <div class="col-md-3 d-flex gap-1">
-                            <button type="submit" class="btn btn-sm btn-outline-info w-100">
-                                <i class="bi bi-search"></i> Filtrar
-                            </button>
-                        </div>
-                    </form>
-                </div>
+            <div class="col-lg-8 d-flex">
+                <div class="ink-dark-card p-3 w-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <form th:action="@{/admin/catalogo}" method="get" class="row g-2 align-items-center mb-3">
+                            <div class="col-md-5">
+                                <input type="text" name="buscar" th:value="${buscarFiltro}"
+                                       class="form-control form-control-sm bg-dark text-light border-secondary"
+                                       placeholder="Buscar producto por nombre...">
+                            </div>
+                            <div class="col-md-4">
+                                <select name="categoriaId" class="form-select form-select-sm bg-dark text-light border-secondary">
+                                    <option value="">Todas las categorías</option>
+                                    <option th:each="cat : ${categorias}"
+                                            th:value="${cat.id}"
+                                            th:text="${cat.nombre}"
+                                            th:selected="${categoriaFiltroId != null && categoriaFiltroId == cat.id}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-sm btn-gold-solid w-100">
+                                    <i class="bi bi-search me-1"></i>Filtrar
+                                </button>
+                            </div>
+                        </form>
 
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover table-sm align-middle mb-0 small">
-                        <thead class="table-secondary text-dark">
-                        <tr>
-                            <th>ID</th>
-                            <th>Producto</th>
-                            <th>Categoría</th>
-                            <th>Precio</th>
-                            <th>Medidas</th>
-                            <th>Estado</th>
-                            <th class="text-end">Acciones</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:if="${#lists.isEmpty(productos)}">
-                            <td colspan="7" class="text-center text-secondary py-4">
-                                No hay productos que coincidan con el filtro.
-                            </td>
-                        </tr>
-                        <tr th:each="prod : ${productos}">
-                            <td th:text="${prod.id}">1</td>
-                            <td class="fw-semibold" th:text="${prod.nombre}">Producto</td>
-                            <td th:text="${prod.categoria != null ? prod.categoria.nombre : '-'}">Categoría</td>
-                            <td th:text="${prod.precio}">0.00</td>
-                            <td th:text="${prod.medidas != null ? prod.medidas : '-'}">-</td>
-                            <td>
-                                <span th:if="${prod.activo}" class="badge bg-success">Activo</span>
-                                <span th:unless="${prod.activo}" class="badge bg-secondary">Inactivo</span>
-                            </td>
-                            <td class="text-end text-nowrap">
-                                <a th:href="@{/admin/catalogo(editarProductoId=${prod.id})}"
-                                   class="btn btn-sm btn-outline-warning py-0 px-2" title="Editar">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <form th:action="@{/admin/productos/{id}/toggle(id=${prod.id})}" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-outline-info py-0 px-2" title="Activar/Desactivar">
-                                        <i class="bi bi-power"></i>
-                                    </button>
-                                </form>
-                                <form th:action="@{/admin/productos/{id}/eliminar(id=${prod.id})}" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Eliminar este producto?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Eliminar">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                        <div class="table-responsive">
+                            <table class="table table-catalogo-dark table-hover table-sm align-middle mb-0 small" id="tablaProductos">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Medidas</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(productos)}">
+                                    <td colspan="7" class="text-center text-secondary py-4">
+                                        No hay productos que coincidan con el filtro.
+                                    </td>
+                                </tr>
+                                <tr th:each="prod : ${productos}" class="fila-producto">
+                                    <td th:text="${prod.id}">1</td>
+                                    <td class="fw-semibold text-light" th:text="${prod.nombre}">Producto</td>
+                                    <td th:text="${prod.categoria != null ? prod.categoria.nombre : '-'}">Categoría</td>
+                                    <td class="text-warning fw-semibold" th:text="${prod.precio}">0.00</td>
+                                    <td th:text="${prod.medidas != null && !#strings.isEmpty(prod.medidas) ? prod.medidas : '-'}">-</td>
+                                    <td>
+                                        <span th:if="${prod.activo}" class="badge bg-success text-dark fw-semibold">Activo</span>
+                                        <span th:unless="${prod.activo}" class="badge bg-secondary text-light">Inactivo</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a th:href="@{/admin/catalogo(editarProductoId=${prod.id})}"
+                                           class="btn btn-sm btn-warning text-dark fw-semibold py-0 px-2" title="Editar producto">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form th:action="@{/admin/productos/{id}/toggle(id=${prod.id})}" method="post" class="d-inline">
+                                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2" title="Activar / Desactivar">
+                                                <i class="bi bi-power"></i>
+                                            </button>
+                                        </form>
+                                        <form th:action="@{/admin/productos/{id}/eliminar(id=${prod.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Eliminar este producto de forma permanente?');">
+                                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit" class="btn btn-sm btn-danger py-0 px-2" title="Eliminar producto">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="paginacionProductos" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top border-secondary border-opacity-25"></div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- SECCION CATEGORIAS -->
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <div class="card bg-black border-secondary">
-                <div class="card-header border-secondary fw-semibold small text-info">
-                    <i class="bi bi-tag me-1"></i>
-                    <span th:text="${categoriaForm.id != null} ? 'Editar Categoría #' + ${categoriaForm.id} : 'Nueva Categoría'">Nueva Categoría</span>
-                </div>
-                <div class="card-body small">
-                    <form th:action="@{/admin/categorias/guardar}" th:object="${categoriaForm}" method="post">
+        <!-- SECCIÓN CATEGORÍAS (LADO A LADO) -->
+        <div class="row g-4 align-items-stretch" id="seccionCategoriasAdmin">
+            <div class="col-lg-4 d-flex">
+                <div class="ink-dark-card p-3 w-100">
+                    <div class="fw-semibold small text-warning mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-tag me-1"></i>
+                        <span th:text="${categoriaForm != null && categoriaForm.id != null} ? 'Editar Categoría #' + ${categoriaForm.id} : 'Nueva Categoría'">Nueva Categoría</span>
+                    </div>
+                    <form th:action="@{/admin/categorias/guardar}" th:object="${categoriaForm}" method="post" class="small">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input type="hidden" th:field="*{id}"/>
+
                         <div class="mb-2">
-                            <label class="form-label text-secondary">Nombre de categoría</label>
+                            <label class="form-label text-light">Nombre de categoría <span class="text-warning">*</span></label>
                             <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary"
-                                   th:field="*{nombre}" required placeholder="Ej. Vinilos">
+                                   th:field="*{nombre}" required placeholder="Ej. Botellas Personalizadas">
                         </div>
+
+                        <div class="mb-2">
+                            <label class="form-label text-light">Descripción <span class="text-warning">*</span></label>
+                            <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary"
+                                   th:field="*{descripcion}" required placeholder="Describe los productos de esta categoría">
+                        </div>
+
                         <div class="mb-3">
-                            <label class="form-label text-secondary">Descripción</label>
+                            <label class="form-label text-light">Ruta o URL de imagen <span class="text-warning">*</span></label>
                             <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary"
-                                   th:field="*{descripcion}" placeholder="Breve descripción">
+                                   th:field="*{imagen}" required placeholder="/images/categoria-botellas.jpg o https://...">
                         </div>
+
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="catActiva" th:field="*{activa}">
-                            <label class="form-check-label" for="catActiva">Categoría activa</label>
+                            <label class="form-check-label text-light" for="catActiva">Categoría activa en tienda</label>
                         </div>
-                        <button type="submit" class="btn btn-sm btn-info text-dark fw-semibold w-100">
+
+                        <button type="submit" class="btn btn-sm btn-gold-solid w-100 py-2">
                             <i class="bi bi-save me-1"></i>Guardar Categoría
                         </button>
                     </form>
                 </div>
             </div>
-        </div>
 
-        <div class="col-lg-8">
-            <div class="card bg-black border-secondary">
-                <div class="card-header border-secondary fw-semibold small text-secondary">
-                    Categorías Registradas
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover table-sm align-middle mb-0 small">
-                        <thead class="table-secondary text-dark">
-                        <tr>
-                            <th>ID</th>
-                            <th>Nombre</th>
-                            <th>Descripción</th>
-                            <th>Estado</th>
-                            <th class="text-end">Acciones</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="cat : ${categorias}">
-                            <td th:text="${cat.id}">1</td>
-                            <td class="fw-semibold" th:text="${cat.nombre}">Categoría</td>
-                            <td th:text="${cat.descripcion}">-</td>
-                            <td>
-                                <span th:if="${cat.activa}" class="badge bg-success">Activa</span>
-                                <span th:unless="${cat.activa}" class="badge bg-secondary">Inactiva</span>
-                            </td>
-                            <td class="text-end text-nowrap">
-                                <a th:href="@{/admin/catalogo(editarCategoriaId=${cat.id})}"
-                                   class="btn btn-sm btn-outline-warning py-0 px-2" title="Editar">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <form th:action="@{/admin/categorias/{id}/toggle(id=${cat.id})}" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-outline-info py-0 px-2" title="Activar/Desactivar">
-                                        <i class="bi bi-power"></i>
-                                    </button>
-                                </form>
-                                <form th:action="@{/admin/categorias/{id}/eliminar(id=${cat.id})}" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Eliminar esta categoría?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Eliminar">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+            <div class="col-lg-8 d-flex">
+                <div class="ink-dark-card p-3 w-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fw-semibold small text-warning mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                            Categorías Registradas
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-catalogo-dark table-hover table-sm align-middle mb-0 small" id="tablaCategorias">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Imagen</th>
+                                    <th>Nombre</th>
+                                    <th>Descripción</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${categorias == null or #lists.isEmpty(categorias)}">
+                                    <td colspan="6" class="text-center text-secondary py-4">
+                                        No hay categorías registradas todavía.
+                                    </td>
+                                </tr>
+                                <tr th:each="cat : ${categorias}" class="fila-categoria">
+                                    <td th:text="${cat.id}">1</td>
+                                    <td>
+                                        <img th:if="${cat.imagen != null and !#strings.isEmpty(cat.imagen)}"
+                                             th:src="${cat.imagen}"
+                                             th:alt="${cat.nombre}"
+                                             class="cat-thumb">
+                                        <span th:if="${cat.imagen == null or #strings.isEmpty(cat.imagen)}"
+                                              class="badge bg-danger text-light">Sin imagen</span>
+                                    </td>
+                                    <td class="fw-semibold text-light" th:text="${cat.nombre}">Categoría</td>
+                                    <td class="text-light" th:text="${cat.descripcion}">Descripción</td>
+                                    <td>
+                                        <span th:if="${cat.activa}" class="badge bg-success text-dark fw-semibold">Activa</span>
+                                        <span th:unless="${cat.activa}" class="badge bg-secondary text-light">Inactiva</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a th:href="@{/admin/catalogo(editarCategoriaId=${cat.id})}"
+                                           class="btn btn-sm btn-warning text-dark fw-semibold py-0 px-2" title="Editar categoría">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form th:action="@{/admin/categorias/{id}/toggle(id=${cat.id})}" method="post" class="d-inline">
+                                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2" title="Activar / Desactivar">
+                                                <i class="bi bi-power"></i>
+                                            </button>
+                                        </form>
+                                        <form th:action="@{/admin/categorias/{id}/eliminar(id=${cat.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Eliminar esta categoría de forma permanente?');">
+                                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit" class="btn btn-sm btn-danger py-0 px-2" title="Eliminar categoría">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="paginacionCategorias" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top border-secondary border-opacity-25"></div>
                 </div>
             </div>
         </div>
-    </div>
-</main>
+    </main>
+</div>
+
+<div th:replace="~{fragments/admin-footer :: footer}"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const PAGE_SIZE = 10;
+
+        function inicializarPaginacion(rowSelector, containerId, etiquetaItem) {
+            const rows = Array.from(document.querySelectorAll(rowSelector));
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const total = rows.length;
+            if (total === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            let currentPage = 1;
+
+            function renderPage(page) {
+                currentPage = Math.min(Math.max(1, page), totalPages);
+                const start = (currentPage - 1) * PAGE_SIZE;
+                const end = start + PAGE_SIZE;
+
+                rows.forEach((row, idx) => {
+                    row.style.display = (idx >= start && idx < end) ? '' : 'none';
+                });
+
+                const infoText = 'Mostrando ' + (start + 1) + '–' + Math.min(end, total) + ' de ' + total + ' ' + etiquetaItem;
+
+                let buttonsHtml = '<div class="d-flex align-items-center gap-1">';
+                buttonsHtml += '<button type="button" class="page-btn-gold" data-page="' + (currentPage - 1) + '"' + (currentPage === 1 ? ' disabled' : '') + '>Anterior</button>';
+
+                for (let p = 1; p <= totalPages; p++) {
+                    buttonsHtml += '<button type="button" class="page-btn-gold' + (p === currentPage ? ' active' : '') + '" data-page="' + p + '">' + p + '</button>';
+                }
+
+                buttonsHtml += '<button type="button" class="page-btn-gold" data-page="' + (currentPage + 1) + '"' + (currentPage === totalPages ? ' disabled' : '') + '>Siguiente</button>';
+                buttonsHtml += '</div>';
+
+                container.innerHTML = '<span class="small text-secondary">' + infoText + '</span>' + buttonsHtml;
+
+                container.querySelectorAll('button[data-page]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (!btn.disabled) {
+                            renderPage(parseInt(btn.getAttribute('data-page'), 10));
+                        }
+                    });
+                });
+            }
+
+            renderPage(1);
+        }
+
+        inicializarPaginacion('.fila-producto', 'paginacionProductos', 'productos');
+        inicializarPaginacion('.fila-categoria', 'paginacionCategorias', 'categorías');
+    })();
+</script>
 </body>
 </html>

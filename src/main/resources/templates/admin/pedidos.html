@@ -1,232 +1,288 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Pedidos | InkSticker Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
     <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: #0f1115;
-            color: #e6e9ef;
-            margin: 0;
-            padding: 24px;
+        .btn-pdf-gold {
+            background-color: rgba(229, 179, 66, 0.14);
+            border: 1px solid #e5b342;
+            color: #f0c259;
+            font-weight: 600;
         }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
+        .btn-pdf-gold:hover {
+            background-color: #e5b342;
+            color: #111315;
         }
-        .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-        .btn-back {
-            display: inline-block;
-            padding: 8px 14px;
-            background-color: #1f2430;
-            color: #e6e9ef;
-            text-decoration: none;
-            border-radius: 6px;
-            border: 1px solid #323949;
-            font-size: 14px;
-        }
-        .btn-back:hover {
-            background-color: #2a3140;
-        }
-        .alert-ok {
-            background-color: #163324;
-            border: 1px solid #2b6e49;
-            color: #a7f3c5;
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-        }
-        .alert-err {
-            background-color: #3a191d;
-            border: 1px solid #7d2c35;
-            color: #ffb3ba;
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-        }
-        .table-wrap {
-            overflow-x: auto;
-            background-color: #161922;
-            border: 1px solid #262c3a;
+        .preview-img-box {
+            max-height: 360px;
+            object-fit: contain;
+            background-color: #090d12;
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-        th, td {
-            padding: 12px 14px;
-            text-align: left;
-            border-bottom: 1px solid #232836;
-            vertical-align: top;
-        }
-        th {
-            background-color: #1c212d;
-            color: #aeb7c9;
-            font-weight: 600;
-        }
-        tr:last-child td {
-            border-bottom: none;
-        }
-        .badge {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-            background-color: #242b3b;
-            color: #d6dce8;
-        }
-        .estado-form {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-        select, button {
-            padding: 6px 10px;
-            border-radius: 5px;
-            border: 1px solid #384154;
-            background-color: #10131a;
-            color: #e6e9ef;
-            font-size: 13px;
-        }
-        button {
-            background-color: #2b59c3;
-            border-color: #3b6ee0;
-            cursor: pointer;
-            font-weight: 600;
-        }
-        button:hover {
-            background-color: #3668d9;
-        }
-        .sub-list {
-            margin: 4px 0 0;
-            padding-left: 16px;
-            color: #c5cddc;
-            font-size: 13px;
-        }
-        .file-link {
-            color: #7ab0ff;
-            text-decoration: none;
-        }
-        .file-link:hover {
-            text-decoration: underline;
-        }
-        .empty-msg {
-            padding: 28px;
-            text-align: center;
-            color: #9aa3b5;
         }
     </style>
 </head>
-<body>
-<div class="container">
-    <div class="header-bar">
-        <div>
-            <h1 style="margin: 0 0 4px;">Gestión de Pedidos</h1>
-            <p style="margin: 0; color: #9aa3b5; font-size: 14px;">
-                Revisa solicitudes personalizadas, compras de tienda, archivos adjuntos y estados.
-            </p>
+<body class="admin-body">
+
+<div th:replace="~{fragments/admin-topbar :: topbar(${adminActual != null ? adminActual.nombre : 'Admin'}, ${avisosSistema})}"></div>
+
+<div class="admin-wrapper">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('pedidos')}"></div>
+
+    <main class="admin-main">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Gestión de Pedidos</h1>
+                <p class="text-secondary mb-0 small">
+                    Revisa solicitudes personalizadas, compras de tienda, imágenes adjuntas, comprobantes PDF y estados.
+                </p>
+            </div>
+            <a class="btn btn-outline-light btn-sm px-3 py-2" th:href="@{/admin}">
+                <i class="bi bi-arrow-left me-1"></i> Volver al panel
+            </a>
         </div>
-        <a class="btn-back" th:href="@{/admin}">← Volver al panel</a>
-    </div>
 
-    <div class="alert-ok" th:if="${exitoMsg}" th:text="${exitoMsg}"></div>
-    <div class="alert-err" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+        <div class="alert alert-success" th:if="${exitoMsg}" th:text="${exitoMsg}"></div>
+        <div class="alert alert-danger" th:if="${errorMsg}" th:text="${errorMsg}"></div>
 
-    <div class="table-wrap">
-        <div class="empty-msg" th:if="${pedidos == null or #lists.isEmpty(pedidos)}">
-            Todavía no hay pedidos registrados en el sistema.
+        <div class="ink-dark-card p-3">
+            <div class="text-center text-secondary py-4" th:if="${pedidos == null or #lists.isEmpty(pedidos)}">
+                Todavía no hay pedidos registrados en el sistema.
+            </div>
+
+            <div class="table-responsive" th:if="${pedidos != null and !#lists.isEmpty(pedidos)}">
+                <table class="table table-ink-dark table-hover align-middle mb-0 small">
+                    <thead>
+                    <tr class="text-secondary">
+                        <th>Orden</th>
+                        <th>Tipo</th>
+                        <th>Cliente</th>
+                        <th>Detalle / Imágenes</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${pedidos}"
+                        th:with="telMostrar=${(p.clienteTelefono != null and !#strings.isEmpty(p.clienteTelefono)) ? p.clienteTelefono : ((p.telefonoContacto != null and !#strings.isEmpty(p.telefonoContacto) and p.telefonoContacto != 'N/A') ? p.telefonoContacto : (p.usuario != null and p.usuario.telefono != null ? p.usuario.telefono : ''))},
+                                 correoMostrar=${(p.clienteCorreo != null and !#strings.isEmpty(p.clienteCorreo)) ? p.clienteCorreo : (p.usuario != null ? p.usuario.correo : '')}">
+                        <td>
+                            <div class="fw-bold" th:text="${p.numeroOrden}">ORD-1</div>
+                            <small class="text-secondary"
+                                   th:text="${p.fechaCreacion != null ? #temporals.format(p.fechaCreacion, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-25 text-light" th:text="${p.tipoPedido}">TIENDA</span>
+                            <div class="text-secondary mt-1"
+                                 th:if="${p.servicio != null and !#strings.isEmpty(p.servicio)}"
+                                 th:text="'Servicio: ' + ${p.servicio}"></div>
+                            <div class="text-secondary mt-1"
+                                 th:if="${p.metodoPago != null and !#strings.isEmpty(p.metodoPago)}"
+                                 th:text="'Pago: ' + ${p.metodoPago}"></div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold" th:text="${p.clienteNombre}">Cliente</div>
+                            <div class="text-secondary" th:if="${!#strings.isEmpty(correoMostrar)}" th:text="${correoMostrar}">correo@ejemplo.com</div>
+                            <div class="text-secondary" th:if="${!#strings.isEmpty(telMostrar)}" th:text="${telMostrar}">88888888</div>
+                        </td>
+                        <td>
+                            <div class="text-light mb-1"
+                                 th:if="${p.descripcion != null and !#strings.isEmpty(p.descripcion)}"
+                                 th:text="${p.descripcion}"></div>
+
+                            <ul class="list-unstyled mb-2" th:if="${p.detalles != null and !#lists.isEmpty(p.detalles)}">
+                                <li th:each="d : ${p.detalles}">
+                                    <span th:text="${d.nombreProducto}">Producto</span>
+                                    × <span th:text="${d.cantidad}">1</span>
+                                    — <span class="text-warning">₡<span th:text="${d.subtotal}">0.00</span></span>
+                                </li>
+                            </ul>
+
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-info py-1 px-2 btn-ver-imagenes"
+                                        th:if="${p.archivos != null and !#lists.isEmpty(p.archivos)}"
+                                        th:attr="data-orden=${p.numeroOrden}, data-pedido-id=${p.id}">
+                                    <i class="bi bi-images me-1"></i> Ver imágenes (<span th:text="${#lists.size(p.archivos)}">1</span>)
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-warning py-1 px-2 btn-ver-detalle"
+                                        th:if="${(p.detalles != null and #lists.size(p.detalles) > 1) or (p.direccionEntrega != null and !#strings.isEmpty(p.direccionEntrega)) or (p.servicio != null and !#strings.isEmpty(p.servicio))}"
+                                        th:attr="data-orden=${p.numeroOrden},
+                                                 data-tipo=${p.tipoPedido},
+                                                 data-estado=${p.estado},
+                                                 data-pago=${p.metodoPago},
+                                                 data-cliente=${p.clienteNombre},
+                                                 data-correo=${correoMostrar},
+                                                 data-telefono=${telMostrar},
+                                                 data-receptor=${p.nombreReceptor},
+                                                 data-direccion=${p.direccionEntrega},
+                                                 data-servicio=${p.servicio},
+                                                 data-tamano=${p.tamano},
+                                                 data-descripcion=${p.descripcion},
+                                                 data-total=${p.total}">
+                                    <i class="bi bi-eye me-1"></i> Ver con más detalle
+                                </button>
+                            </div>
+
+                            <!-- Contenedor oculto con los enlaces reales de archivos para el modal -->
+                            <div class="d-none archivos-data" th:attr="data-pedido-id=${p.id}" th:if="${p.archivos != null and !#lists.isEmpty(p.archivos)}">
+                                <a th:each="a : ${p.archivos}"
+                                   th:href="@{/admin/pedidos/archivos/{id}/descargar(id=${a.id})}"
+                                   th:text="${a.nombreOriginal}">Archivo</a>
+                            </div>
+                        </td>
+                        <td class="fw-bold text-nowrap">
+                            ₡<span th:text="${p.total != null ? p.total : 0}">0.00</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary bg-opacity-25 text-info" th:text="${p.estado}">Pendiente</span>
+                        </td>
+                        <td>
+                            <form class="d-flex gap-1 align-items-center mb-2"
+                                  th:action="@{/admin/pedidos/{id}/estado(id=${p.id})}"
+                                  method="post">
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+                                <select name="estado" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto;">
+                                    <option value="Pendiente" th:selected="${p.estado == 'Pendiente'}">Pendiente</option>
+                                    <option value="Pagado" th:selected="${p.estado == 'Pagado'}">Pagado</option>
+                                    <option value="En revisión" th:selected="${p.estado == 'En revisión'}">En revisión</option>
+                                    <option value="En producción" th:selected="${p.estado == 'En producción'}">En producción</option>
+                                    <option value="Enviado" th:selected="${p.estado == 'Enviado'}">Enviado</option>
+                                    <option value="Entregado" th:selected="${p.estado == 'Entregado'}">Entregado</option>
+                                    <option value="Cancelado" th:selected="${p.estado == 'Cancelado'}">Cancelado</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
+                            </form>
+
+                            <a class="btn btn-sm btn-pdf-gold w-100"
+                               th:href="@{/admin/pedidos/{id}/recibo-pdf(id=${p.id})}">
+                                <i class="bi bi-file-earmark-pdf me-1"></i> Descargar recibo PDF
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
+    </main>
+</div>
 
-        <table th:if="${pedidos != null and !#lists.isEmpty(pedidos)}">
-            <thead>
-            <tr>
-                <th>Orden</th>
-                <th>Tipo</th>
-                <th>Cliente</th>
-                <th>Detalle / Archivos</th>
-                <th>Total</th>
-                <th>Estado</th>
-                <th>Acción</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="p : ${pedidos}">
-                <td>
-                    <strong th:text="${p.numeroOrden}">ORD-1</strong><br>
-                    <small style="color: #9aa3b5;"
-                           th:text="${p.fechaCreacion != null ? #temporals.format(p.fechaCreacion, 'dd/MM/yyyy HH:mm') : ''}"></small>
-                </td>
-                <td>
-                    <span class="badge" th:text="${p.tipoPedido}">TIENDA</span>
-                    <div style="margin-top: 4px; font-size: 12px; color: #b8c1d1;"
-                         th:if="${p.servicio != null and !#strings.isEmpty(p.servicio)}"
-                         th:text="'Servicio: ' + ${p.servicio}"></div>
-                </td>
-                <td>
-                    <div th:text="${p.clienteNombre}">Cliente</div>
-                    <small style="color: #9aa3b5;" th:text="${p.clienteCorreo}">correo@ejemplo.com</small><br>
-                    <small style="color: #9aa3b5;"
-                           th:if="${p.clienteTelefono != null and !#strings.isEmpty(p.clienteTelefono)}"
-                           th:text="${p.clienteTelefono}"></small>
-                </td>
-                <td>
-                    <div th:if="${p.descripcion != null and !#strings.isEmpty(p.descripcion)}"
-                         style="font-size: 13px; color: #d6dce8;"
-                         th:text="${p.descripcion}"></div>
-
-                    <ul class="sub-list" th:if="${p.detalles != null and !#lists.isEmpty(p.detalles)}">
-                        <li th:each="d : ${p.detalles}">
-                            <span th:text="${d.nombreProducto}">Producto</span>
-                            × <span th:text="${d.cantidad}">1</span>
-                            — ₡<span th:text="${d.subtotal}">0.00</span>
-                        </li>
-                    </ul>
-
-                    <ul class="sub-list" th:if="${p.archivos != null and !#lists.isEmpty(p.archivos)}">
-                        <li th:each="a : ${p.archivos}">
-                            <a class="file-link"
-                               th:href="@{/admin/pedidos/archivos/{id}/descargar(id=${a.id})}"
-                               th:text="'Descargar: ' + ${a.nombreOriginal}">Archivo</a>
-                        </li>
-                    </ul>
-                </td>
-                <td>
-                    <strong>₡<span th:text="${p.total != null ? p.total : 0}">0.00</span></strong>
-                </td>
-                <td>
-                    <span class="badge" th:text="${p.estado}">Pendiente</span>
-                </td>
-                <td>
-                    <form class="estado-form"
-                          th:action="@{/admin/pedidos/{id}/estado(id=${p.id})}"
-                          method="post">
-                        <select name="estado">
-                            <option value="Pendiente" th:selected="${p.estado == 'Pendiente'}">Pendiente</option>
-                            <option value="En revisión" th:selected="${p.estado == 'En revisión'}">En revisión</option>
-                            <option value="En producción" th:selected="${p.estado == 'En producción'}">En producción</option>
-                            <option value="Enviado" th:selected="${p.estado == 'Enviado'}">Enviado</option>
-                            <option value="Entregado" th:selected="${p.estado == 'Entregado'}">Entregado</option>
-                            <option value="Cancelado" th:selected="${p.estado == 'Cancelado'}">Cancelado</option>
-                        </select>
-                        <button type="submit">Guardar</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+<!-- Modal Previsualizar Imágenes -->
+<div class="modal fade" id="modalImagenesPedido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="tituloModalImagenes">Imágenes del pedido</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="cuerpoModalImagenes"></div>
+        </div>
     </div>
 </div>
+
+<!-- Modal Ver con Más Detalle -->
+<div class="modal fade" id="modalDetallePedido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="tituloModalDetalle">Detalle del pedido</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="cuerpoModalDetalle"></div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/admin-footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const modalImgEl = document.getElementById('modalImagenesPedido');
+        const cuerpoImg = document.getElementById('cuerpoModalImagenes');
+        const tituloImg = document.getElementById('tituloModalImagenes');
+
+        document.querySelectorAll('.btn-ver-imagenes').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const orden = btn.getAttribute('data-orden') || '';
+                const pedidoId = btn.getAttribute('data-pedido-id');
+                tituloImg.textContent = 'Imágenes adjuntas — ' + orden;
+
+                const contenedor = document.querySelector('.archivos-data[data-pedido-id="' + pedidoId + '"]');
+                cuerpoImg.innerHTML = '';
+
+                if (!contenedor) {
+                    cuerpoImg.innerHTML = '<p class="text-secondary mb-0">No hay archivos adjuntos en este pedido.</p>';
+                } else {
+                    const links = contenedor.querySelectorAll('a');
+                    links.forEach(a => {
+                        const url = a.getAttribute('href');
+                        const nombre = a.textContent.trim();
+                        const esImagen = /\.(png|jpe?g|gif|webp)$/i.test(nombre);
+
+                        const card = document.createElement('div');
+                        card.className = 'mb-3 p-3 rounded border border-secondary border-opacity-50';
+                        card.innerHTML =
+                            '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                                '<span class="fw-semibold small">' + nombre + '</span>' +
+                                '<a href="' + url + '" class="btn btn-sm btn-outline-light"><i class="bi bi-download me-1"></i>Descargar</a>' +
+                            '</div>' +
+                            (esImagen
+                                ? '<img src="' + url + '" alt="' + nombre + '" class="img-fluid w-100 preview-img-box">'
+                                : '<div class="small text-secondary">Archivo no previsualizable como imagen. Usa el botón Descargar.</div>');
+                        cuerpoImg.appendChild(card);
+                    });
+                }
+
+                bootstrap.Modal.getOrCreateInstance(modalImgEl).show();
+            });
+        });
+
+        const modalDetEl = document.getElementById('modalDetallePedido');
+        const cuerpoDet = document.getElementById('cuerpoModalDetalle');
+        const tituloDet = document.getElementById('tituloModalDetalle');
+
+        document.querySelectorAll('.btn-ver-detalle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const orden = btn.getAttribute('data-orden') || '';
+                tituloDet.textContent = 'Detalle completo — ' + orden;
+
+                const fila = btn.closest('tr');
+                const itemsHtml = fila
+                    ? Array.from(fila.querySelectorAll('ul.list-unstyled li')).map(li => '<li>' + li.innerHTML + '</li>').join('')
+                    : '';
+
+                cuerpoDet.innerHTML =
+                    '<div class="row g-3 small">' +
+                        '<div class="col-md-6"><strong>Tipo:</strong> ' + (btn.getAttribute('data-tipo') || 'N/A') + '</div>' +
+                        '<div class="col-md-6"><strong>Estado:</strong> ' + (btn.getAttribute('data-estado') || 'N/A') + '</div>' +
+                        '<div class="col-md-6"><strong>Cliente:</strong> ' + (btn.getAttribute('data-cliente') || 'N/A') + '</div>' +
+                        '<div class="col-md-6"><strong>Correo:</strong> ' + (btn.getAttribute('data-correo') || 'N/A') + '</div>' +
+                        '<div class="col-md-6"><strong>Teléfono:</strong> ' + (btn.getAttribute('data-telefono') || 'N/A') + '</div>' +
+                        '<div class="col-md-6"><strong>Método de pago:</strong> ' + (btn.getAttribute('data-pago') || 'N/A') + '</div>' +
+                        '<div class="col-md-6"><strong>Receptor:</strong> ' + (btn.getAttribute('data-receptor') || 'N/A') + '</div>' +
+                        '<div class="col-md-6"><strong>Dirección entrega:</strong> ' + (btn.getAttribute('data-direccion') || 'N/A') + '</div>' +
+                        (btn.getAttribute('data-servicio') ? '<div class="col-md-6"><strong>Servicio:</strong> ' + btn.getAttribute('data-servicio') + '</div>' : '') +
+                        (btn.getAttribute('data-tamano') ? '<div class="col-md-6"><strong>Tamaño:</strong> ' + btn.getAttribute('data-tamano') + '</div>' : '') +
+                        (itemsHtml ? '<div class="col-12"><strong>Artículos:</strong><ul class="mt-1 mb-0">' + itemsHtml + '</ul></div>' : '') +
+                        (btn.getAttribute('data-descripcion') ? '<div class="col-12"><strong>Descripción / Notas:</strong><div class="mt-1 text-secondary">' + btn.getAttribute('data-descripcion') + '</div></div>' : '') +
+                        '<div class="col-12 text-end fs-6 fw-bold text-warning">Total: ₡' + (btn.getAttribute('data-total') || '0.00') + '</div>' +
+                    '</div>';
+
+                bootstrap.Modal.getOrCreateInstance(modalDetEl).show();
+            });
+        });
+    })();
+</script>
 </body>
 </html>
