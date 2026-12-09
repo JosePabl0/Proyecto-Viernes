@@ -39,15 +39,24 @@ public class CarritoController {
     }
 
     @GetMapping
-    public String mostrarCarrito(Model model) {
+    public String mostrarCarrito(Principal principal, Model model) {
 
         List<ItemCarrito> items = carritoService.obtenerItems();
         BigDecimal total = carritoService.calcularTotal();
         int cantidadProductos = carritoService.contarProductos();
 
+        boolean usuarioLogueado = false;
+        if (principal != null && principal.getName() != null && !principal.getName().isBlank()) {
+            String nombreAuth = principal.getName().trim();
+            if (!"anonymousUser".equalsIgnoreCase(nombreAuth) && !"anonymous".equalsIgnoreCase(nombreAuth)) {
+                usuarioLogueado = usuarioRepository.findByCorreoIgnoreCase(nombreAuth).isPresent();
+            }
+        }
+
         model.addAttribute("items", items);
         model.addAttribute("total", total);
         model.addAttribute("cantidadProductos", cantidadProductos);
+        model.addAttribute("usuarioLogueado", usuarioLogueado);
 
         return "cart/carrito";
     }
@@ -119,33 +128,74 @@ public class CarritoController {
             return "redirect:/carrito";
         }
 
+        String correoUsuario = (principal != null) ? principal.getName() : null;
+        if (correoUsuario == null || correoUsuario.isBlank()
+                || "anonymousUser".equalsIgnoreCase(correoUsuario.trim())) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "Debes iniciar sesión para confirmar tu compra.");
+            return "redirect:/login";
+        }
+
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByCorreoIgnoreCase(correoUsuario);
+        if (usuarioOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "No se encontró tu cuenta de usuario. Inicia sesión nuevamente.");
+            return "redirect:/login";
+        }
+
+        // Sesión verificada: queda listo para conectar con la pasarela de pagos.
+        redirectAttributes.addFlashAttribute(
+                "mensaje",
+                "Sesión verificada. El botón está habilitado y listo para conectarse con la pasarela de pagos.");
+        return "redirect:/carrito";
+    }
+
+    /**
+     * Método auxiliar listo para invocar desde el flujo/pasarela de pagos
+     * cuando el pago del usuario haya sido confirmado como aprobado.
+     */
+    public Pedido registrarPedidoPagado(Usuario usuario, String metodoPago, String codigoTransaccion) {
+        List<ItemCarrito> items = carritoService.obtenerItems();
+        if (items == null || items.isEmpty()) {
+            throw new IllegalStateException("No se puede registrar un pedido con el carrito vacío.");
+        }
+        if (usuario == null) {
+            throw new IllegalStateException("No se puede registrar un pedido de tienda sin usuario autenticado.");
+        }
+
         BigDecimal total = carritoService.calcularTotal();
         if (total == null) {
             total = BigDecimal.ZERO;
         }
 
+        String codigo = "ORD-" + System.currentTimeMillis();
+
         Pedido pedido = new Pedido();
-        pedido.setNumeroOrden("ORD-" + System.currentTimeMillis());
+        pedido.setCodigoOrden(codigo);
+        pedido.setNumeroOrden(codigo);
         pedido.setTipoPedido("TIENDA");
-        pedido.setEstado("Pendiente");
+        pedido.setEstado("Pagado");
         pedido.setFechaCreacion(LocalDateTime.now());
         pedido.setTotal(total);
+        pedido.setUsuario(usuario);
+        pedido.setClienteNombre(usuario.getNombre() != null && !usuario.getNombre().isBlank()
+                ? usuario.getNombre()
+                : "Cliente InkSticker");
+        pedido.setClienteCorreo(usuario.getCorreo());
+        pedido.setClienteTelefono(usuario.getTelefono() != null ? usuario.getTelefono() : "");
+        pedido.setNombreReceptor(pedido.getClienteNombre());
+        pedido.setTelefonoContacto(pedido.getClienteTelefono());
+        if (usuario.getDireccion() != null && !usuario.getDireccion().isBlank()) {
+            pedido.setDireccionEntrega(usuario.getDireccion());
+        }
 
-        String correoUsuario = (principal != null) ? principal.getName() : null;
-        Optional<Usuario> usuarioOpt = (correoUsuario != null)
-                ? usuarioRepository.findByCorreoIgnoreCase(correoUsuario)
-                : Optional.empty();
-
-        if (usuarioOpt.isPresent()) {
-            Usuario u = usuarioOpt.get();
-            pedido.setUsuario(u);
-            pedido.setClienteNombre(u.getNombre() != null ? u.getNombre() : "Cliente InkSticker");
-            pedido.setClienteCorreo(u.getCorreo() != null ? u.getCorreo() : correoUsuario);
-            pedido.setClienteTelefono(u.getTelefono() != null ? u.getTelefono() : "");
+        String metodoLimpio = (metodoPago != null && !metodoPago.isBlank())
+                ? metodoPago.trim()
+                : "Pasarela de pago";
+        if (codigoTransaccion != null && !codigoTransaccion.isBlank()) {
+            pedido.setMetodoPago(metodoLimpio + " (" + codigoTransaccion.trim() + ")");
         } else {
-            pedido.setClienteNombre("Cliente Tienda");
-            pedido.setClienteCorreo(correoUsuario != null ? correoUsuario : "cliente@inksticker.local");
-            pedido.setClienteTelefono("");
+            pedido.setMetodoPago(metodoLimpio);
         }
 
         for (ItemCarrito item : items) {
@@ -163,12 +213,8 @@ public class CarritoController {
             pedido.agregarDetalle(detalle);
         }
 
-        pedidoRepository.save(pedido);
+        Pedido guardado = pedidoRepository.save(pedido);
         carritoService.vaciarCarrito();
-
-        redirectAttributes.addFlashAttribute(
-                "mensaje",
-                "¡Pedido confirmado! Tu número de orden es " + pedido.getNumeroOrden() + ".");
-        return "redirect:/carrito";
+        return guardado;
     }
 }

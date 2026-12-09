@@ -5,27 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roles y Permisos | InkSticker Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
     <style>
-        :root {
-            --bg-main: #0b0f14;
-            --bg-card: #111822;
-            --bg-panel: #0e1621;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --accent-gold: #e5b342;
-            --accent-gold-hover: #f0c259;
-        }
-        body {
-            background-color: var(--bg-main);
-            color: #f8fafc;
-        }
-        .card-dark {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-        }
         .panel-dark {
-            background-color: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
+            background-color: #0e1621;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 10px;
         }
         .form-control, .form-select {
@@ -35,7 +20,7 @@
         }
         .form-control:focus, .form-select:focus {
             background-color: #090d12;
-            border-color: var(--accent-gold);
+            border-color: #e5b342;
             color: #f8fafc;
             box-shadow: 0 0 0 0.2rem rgba(229, 179, 66, 0.2);
         }
@@ -43,14 +28,14 @@
             color: #64748b;
         }
         .btn-gold {
-            background-color: var(--accent-gold);
-            border-color: var(--accent-gold);
+            background-color: #e5b342;
+            border-color: #e5b342;
             color: #111315;
             font-weight: 600;
         }
         .btn-gold:hover {
-            background-color: var(--accent-gold-hover);
-            border-color: var(--accent-gold-hover);
+            background-color: #f0c259;
+            border-color: #f0c259;
             color: #111315;
         }
         .permiso-row {
@@ -65,8 +50,8 @@
             cursor: pointer;
         }
         .form-switch .form-check-input:checked {
-            background-color: var(--accent-gold);
-            border-color: var(--accent-gold);
+            background-color: #e5b342;
+            border-color: #e5b342;
         }
         .form-switch .form-check-input:disabled {
             opacity: 0.4;
@@ -74,27 +59,21 @@
         }
         .locked-note {
             font-size: 0.85rem;
-            color: var(--accent-gold);
+            color: #e5b342;
         }
     </style>
 </head>
-<body>
-<div class="min-vh-100 d-flex flex-column">
-    <nav class="navbar navbar-dark bg-dark border-bottom border-secondary border-opacity-25 px-4">
-        <a class="navbar-brand fw-bold text-warning" th:href="@{/admin}">InkSticker Admin</a>
-        <div class="d-flex gap-3">
-            <a class="nav-link text-light" th:href="@{/admin}">Panel</a>
-            <a class="nav-link text-light" th:href="@{/admin/usuarios}">Usuarios</a>
-            <a class="nav-link text-light" th:href="@{/admin/pedidos}">Pedidos</a>
-            <a class="nav-link text-warning fw-semibold" th:href="@{/admin/roles}">Roles y Permisos</a>
-            <a class="nav-link text-light" th:href="@{/admin/reportes}">Reportes</a>
-        </div>
-    </nav>
+<body class="admin-body">
 
-    <main class="container py-4 flex-grow-1">
+<div th:replace="~{fragments/admin-topbar :: topbar(${adminActual != null ? adminActual.nombre : 'Admin'}, ${avisosSistema})}"></div>
+
+<div class="admin-wrapper">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('roles')}"></div>
+
+    <main class="admin-main">
         <div class="mb-4">
-            <h2 class="h4 fw-bold mb-1">Roles y Permisos</h2>
-            <p class="text-secondary mb-0">Gestiona los roles de los usuarios y sus permisos en el sistema.</p>
+            <h1 class="h3 fw-bold mb-1">Roles y Permisos</h1>
+            <p class="text-secondary mb-0 small">Gestiona los roles de los usuarios y sus permisos en el sistema.</p>
         </div>
 
         <div th:if="${mensajeExito != null}" class="alert alert-success alert-dismissible fade show" role="alert">
@@ -106,7 +85,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
 
-        <div class="card-dark p-4">
+        <div class="ink-dark-card p-4">
             <form th:action="@{/admin/roles/buscar}" method="get" class="row g-2 align-items-center mb-4">
                 <div class="col">
                     <input type="email"
@@ -299,6 +278,8 @@
         </div>
     </main>
 </div>
+
+<div th:replace="~{fragments/admin-footer :: footer}"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
