@@ -12,6 +12,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class AuthController {
@@ -56,6 +57,18 @@ public class AuthController {
             model.addAttribute("errorRegistro", ex.getMessage());
             return "auth/registro";
         }
+    }
+
+    @GetMapping("/verificar")
+    public String verificarCuenta(@RequestParam("token") String token) {
+
+        if (usuarioService.verificarCuenta(token)) {
+
+            return "redirect:/login?verificado";
+
+        }
+
+        return "redirect:/login?tokenInvalido";
     }
 
     public static class RegistroForm {
