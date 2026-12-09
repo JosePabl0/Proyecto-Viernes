@@ -84,6 +84,7 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Recursos estaticos WebJars -->
         <dependency>
             <groupId>org.webjars</groupId>
             <artifactId>bootstrap</artifactId>

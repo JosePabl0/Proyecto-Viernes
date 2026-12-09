@@ -39,10 +39,19 @@
 
                     <div class="navbar-nav ms-auto nav-links">
 
-                        <a th:href="@{/}">INICIO</a>
-                        <a th:href="@{/tienda}">TIENDA</a>
-                        <a th:href="@{/cuenta}">MI CUENTA</a>
-                        <a th:href="@{/carrito}">CARRITO</a>
+                        <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                        <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                        <a th:href="@{/cuenta}">[[#{menu.miCuenta}]]</a>
+                        <a th:href="@{/carrito}">[[#{menu.carrito}]]</a>
+                        <div class="dropdown">
+                            <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                                [[#{menu.idioma}]]
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="?lang=es">Español</a></li>
+                                <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                            </ul>
+                        </div>
 
                     </div>
 
@@ -61,7 +70,7 @@
                 <div class="product-back-container">
 
                     <a th:href="@{/tienda}" class="product-back-link">
-                        <span>←</span> Volver a la tienda
+                        <span>←</span> [[#{comun.volverTienda}]]
                     </a>
 
                 </div>
@@ -141,7 +150,7 @@
 
                                     <label for="cantidad"
                                            class="quantity-label">
-                                        Cantidad
+                                        [[#{detalle.cantidad}]]
                                     </label>
 
                                     <div class="quantity-selector">
@@ -156,7 +165,7 @@
                                                required>
 
                                         <span class="quantity-hint">
-                                            Selecciona las unidades que deseas.
+                                            [[#{detalle.cantidadAyuda}]]
                                         </span>
 
                                     </div>
@@ -164,7 +173,7 @@
                                     <button type="submit"
                                             class="product-add-cart-button">
 
-                                        <span>AGREGAR AL CARRITO</span>
+                                        <span>[[#{detalle.agregar}]]</span>
 
                                     </button>
 
@@ -173,7 +182,7 @@
                                 <a th:href="@{/carrito}"
                                    class="product-view-cart-button">
 
-                                    VER MI CARRITO
+                                    [[#{detalle.verCarrito}]]
 
                                 </a>
 
@@ -184,7 +193,7 @@
 
                                         <span class="benefit-icon">✦</span>
 
-                                        <span>Diseños para expresar tu estilo</span>
+                                        <span>[[#{detalle.lema1}]]</span>
 
                                     </div>
 
@@ -192,7 +201,7 @@
 
                                         <span class="benefit-icon">✓</span>
 
-                                        <span>Productos cuidadosamente seleccionados</span>
+                                        <span>[[#{detalle.lema2}]]</span>
 
                                     </div>
 
@@ -212,15 +221,15 @@
                     <div class="section-heading">
 
                         <span class="section-eyebrow">
-                            DETALLES
+                            [[#{detalle.detalles}]]
                         </span>
 
                         <h2 class="section-title">
-                            Información del producto
+                            [[#{detalle.info.titulo}]]
                         </h2>
 
                         <p class="section-description">
-                            Conoce las características de este producto.
+                            [[#{detalle.info.texto}]]
                         </p>
 
                     </div>
@@ -236,7 +245,7 @@
                             <span class="specification-value"
                                   th:text="${producto.material != null
                                   ? producto.material
-                                  : 'No especificado'}">
+                                  : #messages.msg('detalle.noEspecificado')}">
                                 Material
                             </span>
 
@@ -245,13 +254,13 @@
                         <div class="specification-row">
 
                             <span class="specification-label">
-                                Medidas
+                                [[#{detalle.medidas}]]
                             </span>
 
                             <span class="specification-value"
                                   th:text="${producto.medidas != null
                                   ? producto.medidas
-                                  : 'No especificadas'}">
+                                  : #messages.msg('detalle.noEspecificadas')}">
                                 Medidas
                             </span>
 
@@ -260,7 +269,7 @@
                         <div class="specification-row">
 
                             <span class="specification-label">
-                                Categoría
+                                [[#{detalle.categoria}]]
                             </span>
 
                             <span class="specification-value"
@@ -281,15 +290,15 @@
                     <div class="section-heading">
 
                         <span class="section-eyebrow">
-                            DESCUBRE MÁS
+                            [[#{detalle.descubre}]]
                         </span>
 
                         <h2 class="section-title">
-                            ¿Olvidas algo?
+                            [[#{detalle.olvidas}]]
                         </h2>
 
                         <p class="section-description">
-                            Podrían interesarte estos productos.
+                            [[#{detalle.interesar}]]
                         </p>
 
                     </div>
@@ -331,7 +340,7 @@
                                         </p>
 
                                         <span class="recommended-product-link-text">
-                                            VER PRODUCTO →
+                                            [[#{detalle.verProducto}]] →
                                         </span>
 
                                     </div>
@@ -355,7 +364,7 @@
 
             <div class="footer-bottom">
 
-                <p>© 2026 InkSticker - Diseños que expresan tu estilo.</p>
+                <p>© 2026 InkSticker - [[#{comun.lemaEstilo}]]</p>
 
             </div>
 

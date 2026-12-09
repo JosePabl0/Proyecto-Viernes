@@ -1,4 +1,3 @@
-
 /* ==================================================
    INKSTICKER - ESTILOS DE LA PAGINA PRINCIPAL
    ================================================== */
@@ -18,7 +17,7 @@
     --container: 1180px;
 }
 
-* {
+- {
     box-sizing: border-box;
 }
 
@@ -337,7 +336,7 @@ section[id] {
 }
 
 /* ==================================================
-   1. BANNER Y CARRUSEL
+1. BANNER Y CARRUSEL
    ================================================== */
 
 .hero {
@@ -532,7 +531,7 @@ section[id] {
 }
 
 /* ==================================================
-   2. PRESENTACIÓN
+2. PRESENTACIÓN
    ================================================== */
 
 .intro {
@@ -626,7 +625,7 @@ section[id] {
 }
 
 /* ==================================================
-   3. GALERÍA
+3. GALERÍA
    ================================================== */
 
 .gallery {
@@ -764,7 +763,7 @@ section[id] {
 }
 
 /* ==================================================
-   4. SOBRE NOSOTROS
+4. SOBRE NOSOTROS
    ================================================== */
 
 .about {
@@ -841,7 +840,7 @@ section[id] {
 }
 
 /* ==================================================
-   5. CÓMO AGENDAR
+5. CÓMO AGENDAR
    ================================================== */
 
 .booking {
@@ -889,7 +888,7 @@ section[id] {
 }
 
 /* ==================================================
-   6. RESEÑAS
+6. RESEÑAS
    ================================================== */
 
 .reviews {
@@ -985,7 +984,7 @@ section[id] {
 }
 
 /* ==================================================
-   7. PREGUNTAS FRECUENTES
+7. PREGUNTAS FRECUENTES
    ================================================== */
 
 .faq {
@@ -1066,7 +1065,7 @@ section[id] {
 }
 
 /* ==================================================
-   8. UBICACIÓN
+8. UBICACIÓN
    ================================================== */
 
 .location {
@@ -1119,7 +1118,7 @@ section[id] {
 }
 
 /* ==================================================
-   9. LLAMADO FINAL
+9. LLAMADO FINAL
    ================================================== */
 
 .final-cta {
@@ -1526,15 +1525,15 @@ section[id] {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
 
-    .nav-links .dropdown-toggle {
-        font-size: 10px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.35px;
-    }
+.nav-links .dropdown-toggle {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+}
 
-    .nav-links .dropdown-toggle:hover {
-        color: #ad8425;
-    }
+.nav-links .dropdown-toggle:hover {
+    color: #ad8425;
 }

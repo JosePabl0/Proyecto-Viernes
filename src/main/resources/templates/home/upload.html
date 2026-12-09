@@ -9,6 +9,7 @@
         <meta name="description"
               content="Comparte tu diseño personalizado con InkSticker.">
 
+        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
         <link rel="stylesheet" th:href="@{/css/home.css}">
         <link rel="stylesheet" th:href="@{/css/Upload.css}">
     </head>
@@ -34,17 +35,26 @@
                     </a>
 
                     <div class="nav-links">
-                        <a th:href="@{/}">Inicio</a>
-                        <a th:href="@{/tienda}">Tienda</a>
-                        <a th:href="@{/upload}" class="active">Upload</a>
-                        <a th:href="@{/carrito}">Carrito</a>
-                        <a th:href="@{/cuenta}">Cuenta</a>
+                        <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                        <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                        <a th:href="@{/upload}" class="active">[[#{menu.upload}]]</a>
+                        <a th:href="@{/carrito}">[[#{menu.carrito}]]</a>
+                        <a th:href="@{/cuenta}">[[#{menu.cuenta}]]</a>
+                        <div class="dropdown">
+                            <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                                [[#{menu.idioma}]]
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="?lang=es">Español</a></li>
+                                <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                            </ul>
+                        </div>
 
                         <a class="button button-gold nav-cta"
                            href="https://wa.me/50684743842"
                            target="_blank"
                            rel="noopener noreferrer">
-                            Cotizar por WhatsApp
+                            [[#{menu.cotizar}]]
                         </a>
                     </div>
 
@@ -59,16 +69,15 @@
                 <div class="upload-hero-overlay"></div>
 
                 <div class="container upload-hero-content">
-                    <span class="eyebrow">TU CREATIVIDAD, NUESTRA INSPIRACIÓN</span>
+                    <span class="eyebrow">[[#{upload.eyebrow}]]</span>
 
                     <h1>
-                        Haz realidad<br>
-                        <span>tu propio diseño.</span>
+                        [[#{upload.titulo1}]]<br>
+                        <span>[[#{upload.titulo2}]]</span>
                     </h1>
 
                     <p>
-                        Comparte tu idea con nosotros y transformemos
-                        tu creatividad en algo único.
+                        [[#{upload.texto}]]
                     </p>
                 </div>
             </section>
@@ -78,13 +87,12 @@
                 <div class="container">
 
                     <div class="upload-heading">
-                        <span class="eyebrow eyebrow-dark">PERSONALIZA TU EXPERIENCIA</span>
+                        <span class="eyebrow eyebrow-dark">[[#{upload.form.eyebrow}]]</span>
 
-                        <h2>Cuéntanos sobre <span>tu proyecto</span></h2>
+                        <h2>[[#{upload.form.titulo1}]] <span>[[#{upload.form.titulo2}]]</span></h2>
 
                         <p>
-                            Completa el formulario y adjunta los archivos
-                            que deseas utilizar para tu diseño.
+                            [[#{upload.form.texto}]]
                         </p>
                     </div>
 
@@ -110,15 +118,15 @@
                                 <div class="form-section-heading">
                                     <span class="section-number">01</span>
                                     <div>
-                                        <h3>Información personal</h3>
-                                        <p>Tomamos los datos de tu cuenta iniciada para tu solicitud.</p>
+                                        <h3>[[#{comun.infoPersonal}]]</h3>
+                                        <p>[[#{upload.personal.texto}]]</p>
                                     </div>
                                 </div>
 
                                 <div class="upload-form-grid">
 
                                     <div class="upload-form-group">
-                                        <label for="nombre">Nombre completo *</label>
+                                        <label for="nombre">[[#{comun.nombreCompleto}]] *</label>
                                         <input type="text"
                                                id="nombre"
                                                name="nombre"
@@ -131,7 +139,7 @@
                                     </div>
 
                                     <div class="upload-form-group">
-                                        <label for="telefono">Teléfono *</label>
+                                        <label for="telefono">[[#{upload.telefono}]] *</label>
                                         <input type="tel"
                                                id="telefono"
                                                name="telefono"
@@ -144,7 +152,7 @@
                                     </div>
 
                                     <div class="upload-form-group full-width">
-                                        <label for="correo">Correo electrónico *</label>
+                                        <label for="correo">[[#{comun.correo}]] *</label>
                                         <input type="email"
                                                id="correo"
                                                name="correo"
@@ -164,38 +172,38 @@
                                 <div class="form-section-heading">
                                     <span class="section-number">02</span>
                                     <div>
-                                        <h3>Detalles de tu diseño</h3>
-                                        <p>Estándar de referencia: Pequeño (~5 cm) · Mediano (~10 cm) · Grande (~15 cm).</p>
+                                        <h3>[[#{upload.detalles.titulo}]]</h3>
+                                        <p>[[#{upload.detalles.texto}]]</p>
                                     </div>
                                 </div>
 
                                 <div class="upload-form-grid">
 
                                     <div class="upload-form-group full-width">
-                                        <label for="servicio">Tipo de servicio *</label>
+                                        <label for="servicio">[[#{upload.servicio}]] *</label>
 
                                         <select id="servicio"
                                                 name="servicio"
                                                 required>
 
                                             <option value="" disabled selected>
-                                                Selecciona una opción
+                                                [[#{upload.seleccionaOpcion}]]
                                             </option>
 
                                             <option value="Tatuaje temporal personalizado">
-                                                Tatuaje temporal personalizado
+                                                [[#{upload.servicio1}]]
                                             </option>
 
                                             <option value="Sticker personalizado">
-                                                Sticker personalizado
+                                                [[#{upload.servicio2}]]
                                             </option>
 
                                             <option value="Ambos">
-                                                Tatuajes y stickers
+                                                [[#{upload.servicio3}]]
                                             </option>
 
                                             <option value="Otro">
-                                                Otro diseño
+                                                [[#{upload.servicio4}]]
                                             </option>
 
                                         </select>
@@ -213,7 +221,7 @@
                                     </div>
 
                                     <div class="upload-form-group">
-                                        <label for="cantidad">Cantidad aproximada *</label>
+                                        <label for="cantidad">[[#{upload.cantidad}]] *</label>
 
                                         <input type="number"
                                                id="cantidad"
@@ -225,30 +233,30 @@
                                     </div>
 
                                     <div class="upload-form-group">
-                                        <label for="tamano">Tamaño aproximado *</label>
+                                        <label for="tamano">[[#{upload.tamano}]] *</label>
 
                                         <select id="tamano"
                                                 name="tamano"
                                                 required>
 
                                             <option value="" disabled selected>
-                                                Selecciona el tamaño (estándar o personalizado)
+                                                [[#{upload.seleccionaTamano}]]
                                             </option>
 
                                             <option value="Pequeño (~5 cm)">
-                                                Pequeño (Estándar ~5 cm / 2")
+                                                [[#{upload.tamano1}]]
                                             </option>
 
                                             <option value="Mediano (~10 cm)">
-                                                Mediano (Estándar ~10 cm / 4")
+                                                [[#{upload.tamano2}]]
                                             </option>
 
                                             <option value="Grande (~15 cm)">
-                                                Grande (Estándar ~15 cm / 6")
+                                                [[#{upload.tamano3}]]
                                             </option>
 
                                             <option value="Personalizado">
-                                                Personalizado (Especificar medida)
+                                                [[#{upload.tamano4}]]
                                             </option>
 
                                         </select>
@@ -267,7 +275,7 @@
 
                                     <div class="upload-form-group full-width">
                                         <label for="descripcion">
-                                            Descripción de tu idea *
+                                            [[#{upload.descripcion}]] *
                                         </label>
 
                                         <textarea id="descripcion"
@@ -286,8 +294,8 @@
                                 <div class="form-section-heading">
                                     <span class="section-number">03</span>
                                     <div>
-                                        <h3>Comparte tu creatividad</h3>
-                                        <p>Adjunta imágenes o archivos de referencia.</p>
+                                        <h3>[[#{upload.archivos.titulo}]]</h3>
+                                        <p>[[#{upload.archivos.texto}]]</p>
                                     </div>
                                 </div>
 
@@ -313,19 +321,18 @@
                                         </svg>
                                     </span>
 
-                                    <strong>Upload Portfolio Files</strong>
+                                    <strong>[[#{upload.dropzone.titulo}]]</strong>
 
                                     <span class="dropzone-description">
-                                        Upload images of your best work
-                                        (JPG, PNG or PDF)
+                                        [[#{upload.dropzone.texto}]]
                                     </span>
 
                                     <span class="dropzone-action">
-                                        Seleccionar archivos
+                                        [[#{upload.seleccionarArchivos}]]
                                     </span>
 
                                     <span class="dropzone-limit">
-                                        Puedes seleccionar varios archivos.
+                                        [[#{upload.variosArchivos}]]
                                     </span>
 
                                     <input type="file"
@@ -351,9 +358,7 @@
                                            required>
 
                                     <span>
-                                        Confirmo que los archivos enviados
-                                        corresponden a mi solicitud y autorizo
-                                        su revisión para fines de cotización. *
+                                        [[#{upload.confirmo}]] *
                                     </span>
                                 </label>
 
@@ -364,13 +369,12 @@
 
                                 <button type="submit"
                                         class="button button-gold upload-submit-button">
-                                    Enviar mi solicitud
+                                    [[#{upload.enviar}]]
                                     <span aria-hidden="true">→</span>
                                 </button>
 
                                 <p>
-                                    Nos pondremos en contacto contigo
-                                    para conversar sobre tu diseño.
+                                    [[#{upload.contacto}]]
                                 </p>
 
                             </div>
@@ -389,28 +393,25 @@
 
                         <article class="upload-benefit">
                             <div class="benefit-icon">✦</div>
-                            <h3>Envíanos tu archivo</h3>
+                            <h3>[[#{upload.info1.titulo}]]</h3>
                             <p>
-                                Comparte tus diseños, referencias o ideas
-                                para que podamos conocer tu propuesta.
+                                [[#{upload.info1.texto}]]
                             </p>
                         </article>
 
                         <article class="upload-benefit">
                             <div class="benefit-icon">◷</div>
-                            <h3>Servicio Express</h3>
+                            <h3>[[#{upload.info2.titulo}]]</h3>
                             <p>
-                                Consulta con nuestro equipo la disponibilidad
-                                de opciones de entrega rápida.
+                                [[#{upload.info2.texto}]]
                             </p>
                         </article>
 
                         <article class="upload-benefit">
                             <div class="benefit-icon">◇</div>
-                            <h3>Formas de pago</h3>
+                            <h3>[[#{upload.info3.titulo}]]</h3>
                             <p>
-                                Te brindaremos información sobre las opciones
-                                de pago disponibles para tu pedido.
+                                [[#{upload.info3.texto}]]
                             </p>
                         </article>
 
@@ -423,11 +424,10 @@
                 <div class="container">
 
                     <div class="upload-heading">
-                        <span class="eyebrow eyebrow-dark">INSPÍRATE</span>
-                        <h2>Ideas que se convierten <span>en arte</span></h2>
+                        <span class="eyebrow eyebrow-dark">[[#{upload.inspirate.eyebrow}]]</span>
+                        <h2>[[#{upload.inspirate.titulo1}]] <span>[[#{upload.inspirate.titulo2}]]</span></h2>
                         <p>
-                            Cada gran diseño comienza con una idea.
-                            ¿Cuál es la tuya?
+                            [[#{upload.inspirate.texto}]]
                         </p>
                     </div>
 
@@ -471,20 +471,20 @@
 
                 </a>
 
-                <p>Creatividad, ideas y diseños personalizados.</p>
+                <p>[[#{footer.lema}]]</p>
 
                 <div class="footer-links">
-                    <a th:href="@{/}">Inicio</a>
-                    <a th:href="@{/tienda}">Tienda</a>
-                    <a th:href="@{/upload}">Upload</a>
-                    <a th:href="@{/cuenta}">Cuenta</a>
+                    <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                    <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                    <a th:href="@{/upload}">[[#{menu.upload}]]</a>
+                    <a th:href="@{/cuenta}">[[#{menu.cuenta}]]</a>
                 </div>
 
             </div>
 
             <div class="footer-bottom">
                 <div class="container">
-                    <p>© 2026 InkSticker. Todos los derechos reservados.</p>
+                    <p>© 2026 InkSticker. [[#{comun.derechos}]]</p>
                 </div>
             </div>
         </footer>
@@ -574,5 +574,6 @@
             });
         </script>
 
+        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     </body>
 </html>
