@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crear cuenta | InkSticker</title>
+
+    <!-- CSS COMPARTIDO DE CUENTA -->
+    <link rel="stylesheet" th:href="@{/css/Cuenta.css}">
+</head>
+
+<body>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+
+    <main class="auth-container">
+
+        <!-- LOGO -->
+
+        <div class="logo">
+            Ink<span>Sticker</span>
+        </div>
+
+        <!-- TITULO -->
+
+        <h1>[[#{registro.titulo}]]</h1>
+
+        <p class="subtitle">
+            [[#{registro.texto}]]
+        </p>
+
+        <!-- MENSAJE DE ERROR DE REGISTRO -->
+
+        <div class="message error"
+             th:if="${errorRegistro}"
+             th:text="${errorRegistro}">
+        </div>
+
+        <!-- MENSAJE DE VALIDACION -->
+
+        <div class="message error"
+             th:if="${#fields.hasErrors('registroForm')}">
+            [[#{registro.error}]]
+        </div>
+
+        <!-- FORMULARIO DE REGISTRO -->
+
+        <form th:action="@{/registro}"
+              th:object="${registroForm}"
+              method="post">
+
+            <!-- NOMBRE COMPLETO -->
+
+            <div class="form-group">
+
+                <label for="nombre">
+                    [[#{comun.nombreCompleto}]]
+                </label>
+
+                <input
+                    type="text"
+                    id="nombre"
+                    th:field="*{nombre}"
+                    placeholder="Tu nombre"
+                    autocomplete="name"
+                    maxlength="100"
+                    required>
+
+                <small th:if="${#fields.hasErrors('nombre')}"
+                       th:errors="*{nombre}"></small>
+
+            </div>
+
+            <!-- CORREO ELECTRONICO -->
+
+            <div class="form-group">
+
+                <label for="correo">
+                    [[#{comun.correo}]]
+                </label>
+
+                <input
+                    type="email"
+                    id="correo"
+                    th:field="*{correo}"
+                    placeholder="tucorreo@ejemplo.com"
+                    autocomplete="email"
+                    maxlength="150"
+                    required>
+
+                <small th:if="${#fields.hasErrors('correo')}"
+                       th:errors="*{correo}"></small>
+
+            </div>
+
+            <!-- CONTRASEÑA -->
+
+            <div class="form-group">
+
+                <label for="contrasena">
+                    [[#{comun.contrasena}]]
+                </label>
+
+                <input
+                    type="password"
+                    id="contrasena"
+                    th:field="*{contrasena}"
+                    placeholder="Mínimo 8 caracteres"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="72"
+                    required>
+
+                <small th:if="${#fields.hasErrors('contrasena')}"
+                       th:errors="*{contrasena}"></small>
+
+            </div>
+
+            <!-- BOTON REGISTRO -->
+
+            <button type="submit">
+                [[#{comun.crearCuenta}]]
+            </button>
+
+        </form>
+
+        <!-- ENLACE A LOGIN -->
+
+        <div class="links">
+
+            [[#{registro.conCuenta}]]
+
+            <a th:href="@{/login}">
+                [[#{comun.iniciarSesion}]]
+            </a>
+
+        </div>
+
+        <!-- VOLVER AL INICIO -->
+
+        <a class="back" th:href="@{/}">
+            ← [[#{comun.volverInicio}]]
+        </a>
+
+    </main>
+
+</body>
+</html>

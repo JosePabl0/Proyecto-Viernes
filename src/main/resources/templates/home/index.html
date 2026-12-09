@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>InkSticker | Tatuajes y diseños personalizados</title>
+        <meta name="description"
+              content="Descubre tatuajes temporales y stickers personalizados en InkSticker.">
+
+        <meta name="theme-color" content="#171717">
+
+        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+        <link rel="stylesheet" th:href="@{/css/home.css}">
+        <script th:src="@{/js/home.js}" defer></script>
+    </head>
+    <body>
+
+        <!-- CABECERA -->
+        <header class="site-header" id="inicio">
+
+            <div class="topbar">
+                <div class="container topbar-content">
+                    <a href="tel:+50684743842"> +506 8474 3842</a>
+
+                    <div class="social-links" aria-label="Redes sociales">
+                        <a href="https://x.com/"
+                           target="_blank" rel="noopener noreferrer"
+                           aria-label="X">X</a>
+                        <a href="https://facebook.com/"
+                           target="_blank" rel="noopener noreferrer"
+                           aria-label="Facebook">f</a>
+                        <a href="https://pinterest.com/"
+                           target="_blank" rel="noopener noreferrer"
+                           aria-label="Pinterest">P</a>
+                        <a href="https://instagram.com/"
+                           target="_blank" rel="noopener noreferrer"
+                           aria-label="Instagram">◎</a>
+                        <a href="https://youtube.com/"
+                           target="_blank" rel="noopener noreferrer"
+                           aria-label="YouTube">▶</a>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="main-nav" aria-label="Navegación principal">
+                <div class="container nav-content">
+
+                    <a class="brand" th:href="@{/}"
+                       aria-label="InkSticker, volver al inicio">
+                        <span class="brand-symbol">I</span>
+                        <span>Ink<span class="brand-highlight">Sticker</span></span>
+                    </a>
+
+                    <div class="nav-links">
+                        <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                        <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                        <a th:href="@{/upload}">[[#{menu.upload}]]</a>
+                        <a href="#nosotros">[[#{menu.nosotros}]]</a>
+                        <a th:href="@{/carrito}">[[#{menu.carrito}]]</a>
+                        <a th:href="@{/cuenta}">[[#{menu.cuenta}]]</a>
+                        <a href="#consultas">[[#{menu.consultas}]]</a>
+                        <div class="dropdown">
+                            <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                                [[#{menu.idioma}]]
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" th:href="@{/(lang=es)}">Español</a></li>
+                                <li><a class="dropdown-item" th:href="@{/(lang=en)}">English</a></li>
+                            </ul>
+                        </div>
+
+                        <a class="button button-gold nav-cta"
+                           href="https://wa.me/50684743842"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            [[#{menu.cotizar}]]
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+
+            <!-- 1. BANNER PRINCIPAL -->
+            <section class="hero dark-section"
+                     id="banner"
+                     aria-label="Banner principal de InkSticker">
+
+                <!-- MODO DINÁMICO: Si hay banners HERO activos registrados en /admin/banners -->
+                <th:block th:if="${bannersHero != null and !#lists.isEmpty(bannersHero)}">
+                    <div class="hero-carousel">
+                        <div th:each="b, iter : ${bannersHero}"
+                             th:class="'hero-slide' + (${iter.first} ? ' is-active' : '')"
+                             th:attr="aria-hidden=${!iter.first}">
+                            <img th:src="${#strings.startsWith(b.imagen, 'http') ? b.imagen : @{${b.imagen}}}"
+                                 th:alt="${b.titulo}"
+                                 th:attr="fetchpriority=${iter.first} ? 'high' : null, loading=${iter.first} ? null : 'lazy'">
+                        </div>
+                    </div>
+
+                    <div class="hero-overlay" aria-hidden="true"></div>
+
+                    <button class="hero-arrow hero-prev"
+                            type="button"
+                            aria-label="Mostrar imagen anterior">
+                        &#10094;
+                    </button>
+
+                    <button class="hero-arrow hero-next"
+                            type="button"
+                            aria-label="Mostrar imagen siguiente">
+                        &#10095;
+                    </button>
+
+                    <div class="container hero-content">
+                        <span class="eyebrow">
+                            [[#{hero.eyebrow}]]
+                        </span>
+
+                        <h1 th:text="${bannersHero[0].titulo}">
+                            [[#{hero.titulo1}]]
+                        </h1>
+
+                        <p th:if="${bannersHero[0].subtitulo != null and !#strings.isEmpty(bannersHero[0].subtitulo)}"
+                           th:text="${bannersHero[0].subtitulo}">
+                            [[#{hero.texto}]]
+                        </p>
+
+                        <div class="button-group">
+                            <a th:if="${bannersHero[0].urlBoton != null and !#strings.isEmpty(bannersHero[0].urlBoton)}"
+                               class="button button-gold"
+                               th:href="${#strings.startsWith(bannersHero[0].urlBoton, 'http') ? bannersHero[0].urlBoton : @{${bannersHero[0].urlBoton}}}"
+                               th:text="${bannersHero[0].textoBoton != null and !#strings.isEmpty(bannersHero[0].textoBoton) ? bannersHero[0].textoBoton : #messages.msg('hero.explorar')}">
+                                [[#{hero.explorar}]]
+                            </a>
+
+                            <a th:if="${bannersHero[0].urlBoton == null or #strings.isEmpty(bannersHero[0].urlBoton)}"
+                               class="button button-gold"
+                               th:href="@{/tienda}">
+                                [[#{hero.explorar}]]
+                            </a>
+
+                            <a class="button button-outline"
+                               href="https://wa.me/50684743842?text=Hola%2C%20quiero%20consultar%20sobre%20un%20dise%C3%B1o."
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                [[#{hero.whatsapp}]]
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="hero-bottom container" aria-hidden="true">
+                        <span>[[#{hero.palabra1}]]</span>
+                        <span class="hero-line"></span>
+                        <span>[[#{hero.palabra2}]]</span>
+                        <span class="hero-line"></span>
+                        <span>[[#{hero.palabra3}]]</span>
+                    </div>
+
+                    <div class="hero-dots"
+                         role="group"
+                         aria-label="Seleccionar imagen del banner">
+                        <button th:each="b, iter : ${bannersHero}"
+                                th:class="'hero-dot' + (${iter.first} ? ' is-active' : '')"
+                                type="button"
+                                th:attr="aria-label='Mostrar banner ' + ${iter.count}, aria-pressed=${iter.first}"></button>
+                    </div>
+                </th:block>
+
+                <!-- MODO POR DEFECTO: Si no hay banners HERO activos en BD -->
+                <th:block th:if="${bannersHero == null or #lists.isEmpty(bannersHero)}">
+                    <div class="hero-carousel">
+
+                        <div class="hero-slide is-active"
+                             aria-hidden="false">
+                            <img
+                                src="https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?auto=format&fit=crop&w=1800&q=85"
+                                alt="Inspiración de arte corporal"
+                                fetchpriority="high">
+                        </div>
+
+                        <div class="hero-slide" aria-hidden="true">
+                            <img
+                                src="https://images.unsplash.com/photo-1565058379802-bbe93b2f703a?auto=format&fit=crop&w=1800&q=85"
+                                alt="Inspiración de tatuajes artísticos"
+                                loading="lazy">
+                        </div>
+
+                        <div class="hero-slide" aria-hidden="true">
+                            <img
+                                src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1800&q=85"
+                                alt="Creatividad y materiales artísticos"
+                                loading="lazy">
+                        </div>
+
+                        <div class="hero-slide" aria-hidden="true">
+                            <img
+                                src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=1800&q=85"
+                                alt="Ilustraciones y diseños creativos"
+                                loading="lazy">
+                        </div>
+
+                    </div>
+
+                    <div class="hero-overlay" aria-hidden="true"></div>
+
+                    <button class="hero-arrow hero-prev"
+                            type="button"
+                            aria-label="Mostrar imagen anterior">
+                        &#10094;
+                    </button>
+
+                    <button class="hero-arrow hero-next"
+                            type="button"
+                            aria-label="Mostrar imagen siguiente">
+                        &#10095;
+                    </button>
+
+                    <div class="container hero-content">
+                        <span class="eyebrow">
+                            [[#{hero.eyebrow}]]
+                        </span>
+
+                        <h1>
+                            [[#{hero.titulo1}]]<br>
+                            <span>[[#{hero.titulo2}]]</span>
+                        </h1>
+
+                        <p>
+                            [[#{hero.texto}]]
+                        </p>
+
+                        <div class="button-group">
+                            <a class="button button-gold"
+                               th:href="@{/tienda}">
+                                [[#{hero.explorar}]]
+                            </a>
+
+                            <a class="button button-outline"
+                               href="https://wa.me/50684743842?text=Hola%2C%20quiero%20consultar%20sobre%20un%20dise%C3%B1o."
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                [[#{hero.whatsapp}]]
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="hero-bottom container" aria-hidden="true">
+                        <span>[[#{hero.palabra1}]]</span>
+                        <span class="hero-line"></span>
+                        <span>[[#{hero.palabra2}]]</span>
+                        <span class="hero-line"></span>
+                        <span>[[#{hero.palabra3}]]</span>
+                    </div>
+
+                    <div class="hero-dots"
+                         role="group"
+                         aria-label="Seleccionar imagen del banner">
+
+                        <button class="hero-dot is-active"
+                                type="button"
+                                aria-label="Mostrar imagen 1"
+                                aria-pressed="true"></button>
+
+                        <button class="hero-dot"
+                                type="button"
+                                aria-label="Mostrar imagen 2"
+                                aria-pressed="false"></button>
+
+                        <button class="hero-dot"
+                                type="button"
+                                aria-label="Mostrar imagen 3"
+                                aria-pressed="false"></button>
+
+                        <button class="hero-dot"
+                                type="button"
+                                aria-label="Mostrar imagen 4"
+                                aria-pressed="false"></button>
+                    </div>
+                </th:block>
+
+            </section>
+
+            <!-- BANNERS PROMOCIONALES / SECCIONES ACTIVAS DESDE /admin/banners -->
+            <section class="gallery dark-section py-4"
+                     th:if="${(bannersPromo != null and !#lists.isEmpty(bannersPromo)) or (bannersSeccion != null and !#lists.isEmpty(bannersSeccion))}">
+                <div class="container">
+                    <div class="product-grid">
+                        <article class="product-card" th:each="bp : ${bannersPromo}">
+                            <div class="product-image">
+                                <img th:src="${#strings.startsWith(bp.imagen, 'http') ? bp.imagen : @{${bp.imagen}}}"
+                                     th:alt="${bp.titulo}"
+                                     loading="lazy">
+                                <span class="product-tag" th:text="${bp.tipo}">PROMO</span>
+                            </div>
+                            <div class="product-info">
+                                <h3 th:text="${bp.titulo}">Promoción</h3>
+                                <p th:text="${bp.subtitulo}">Descripción</p>
+                                <a th:if="${bp.urlBoton != null and !#strings.isEmpty(bp.urlBoton)}"
+                                   th:href="${#strings.startsWith(bp.urlBoton, 'http') ? bp.urlBoton : @{${bp.urlBoton}}}"
+                                   class="text-link">
+                                    <span th:text="${bp.textoBoton != null and !#strings.isEmpty(bp.textoBoton) ? bp.textoBoton : 'Ver más'}">Ver más</span> ↗
+                                </a>
+                            </div>
+                        </article>
+
+                        <article class="product-card" th:each="bs : ${bannersSeccion}">
+                            <div class="product-image">
+                                <img th:src="${#strings.startsWith(bs.imagen, 'http') ? bs.imagen : @{${bs.imagen}}}"
+                                     th:alt="${bs.titulo}"
+                                     loading="lazy">
+                                <span class="product-tag" th:text="${bs.tipo}">SECCION</span>
+                            </div>
+                            <div class="product-info">
+                                <h3 th:text="${bs.titulo}">Destacado</h3>
+                                <p th:text="${bs.subtitulo}">Descripción</p>
+                                <a th:if="${bs.urlBoton != null and !#strings.isEmpty(bs.urlBoton)}"
+                                   th:href="${#strings.startsWith(bs.urlBoton, 'http') ? bs.urlBoton : @{${bs.urlBoton}}}"
+                                   class="text-link">
+                                    <span th:text="${bs.textoBoton != null and !#strings.isEmpty(bs.textoBoton) ? bs.textoBoton : 'Ver más'}">Ver más</span> ↗
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. PRESENTACIÓN -->
+            <section class="intro light-section" id="presentacion">
+                <div class="container intro-grid">
+
+                    <div class="intro-content">
+                        <span class="eyebrow eyebrow-dark">
+                            [[#{presentacion.eyebrow}]]
+                        </span>
+
+                        <h2>
+                            [[#{presentacion.titulo1}]]
+                            <span>[[#{presentacion.titulo2}]]</span>
+                        </h2>
+
+                        <p>
+                            [[#{presentacion.texto}]]
+                        </p>
+
+                        <div class="feature-list">
+                            <div class="feature-item">
+                                <span class="feature-check" aria-hidden="true">✓</span>
+                                <span>[[#{presentacion.punto1}]]</span>
+                            </div>
+
+                            <div class="feature-item">
+                                <span class="feature-check" aria-hidden="true">✓</span>
+                                <span>[[#{presentacion.punto2}]]</span>
+                            </div>
+
+                            <div class="feature-item">
+                                <span class="feature-check" aria-hidden="true">✓</span>
+                                <span>[[#{presentacion.punto3}]]</span>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <a class="button button-gold"
+                               href="https://wa.me/50684743842?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20dise%C3%B1os."
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                [[#{hero.whatsapp}]]
+                            </a>
+
+                            <a class="button button-dark"
+                               th:href="@{/tienda}">
+                                [[#{presentacion.verTienda}]]
+                            </a>
+                        </div>
+
+                        <small class="demo-note">
+                            [[#{presentacion.nota}]]
+                        </small>
+                    </div>
+
+                    <div class="intro-image image-frame">
+                        <img
+                            src="https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?auto=format&fit=crop&w=1000&q=85"
+                            alt="Inspiración de arte corporal y tatuajes"
+                            loading="lazy">
+
+                        <div class="image-caption">
+                            <span>[[#{presentacion.fotoTitulo}]]</span>
+                            <small>[[#{presentacion.fotoSubtitulo}]]</small>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 3. GALERÍA -->
+            <section class="gallery dark-section" id="galeria">
+                <div class="container">
+
+                    <div class="section-heading heading-light">
+                        <span class="eyebrow">[[#{galeria.eyebrow}]]</span>
+                        <h2>[[#{galeria.titulo1}]] <span>[[#{galeria.titulo2}]]</span></h2>
+                        <p>
+                            [[#{galeria.texto}]]
+                        </p>
+                    </div>
+
+                    <div class="product-grid">
+
+                        <article class="product-card">
+                            <div class="product-image">
+                                <img
+                                    src="https://images.unsplash.com/photo-1565058379802-bbe93b2f703a?auto=format&fit=crop&w=700&q=80"
+                                    alt="Inspiración de tatuajes artísticos"
+                                    loading="lazy">
+                                <span class="product-tag">[[#{galeria.card1.tag}]]</span>
+                            </div>
+
+                            <div class="product-info">
+                                <h3>[[#{galeria.card1.titulo}]]</h3>
+                                <p>[[#{galeria.card1.texto}]]</p>
+                                <a th:href="@{/tienda}" class="text-link">
+                                    [[#{galeria.consultar}]] ↗
+                                </a>
+                            </div>
+                        </article>
+
+                        <article class="product-card">
+                            <div class="product-image">
+                                <img
+                                    src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&q=80"
+                                    alt="Materiales artísticos y creatividad"
+                                    loading="lazy">
+                                <span class="product-tag">[[#{galeria.card2.tag}]]</span>
+                            </div>
+
+                            <div class="product-info">
+                                <h3>[[#{galeria.card2.titulo}]]</h3>
+                                <p>[[#{galeria.card2.texto}]]</p>
+                                <a th:href="@{/tienda}" class="text-link">
+                                    [[#{galeria.consultar}]] ↗
+                                </a>
+                            </div>
+                        </article>
+
+                        <article class="product-card">
+                            <div class="product-image">
+                                <img
+                                    src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=700&q=80"
+                                    alt="Ilustraciones y arte visual"
+                                    loading="lazy">
+                                <span class="product-tag">[[#{galeria.card3.tag}]]</span>
+                            </div>
+
+                            <div class="product-info">
+                                <h3>[[#{galeria.card3.titulo}]]</h3>
+                                <p>[[#{galeria.card3.texto}]]</p>
+                                <a th:href="@{/tienda}" class="text-link">
+                                    [[#{galeria.consultar}]] ↗
+                                </a>
+                            </div>
+                        </article>
+
+                        <article class="product-card">
+                            <div class="product-image">
+                                <img
+                                    src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&q=80"
+                                    alt="Inspiración para stickers personalizados"
+                                    loading="lazy">
+                                <span class="product-tag">[[#{galeria.card4.tag}]]</span>
+                            </div>
+
+                            <div class="product-info">
+                                <h3>[[#{galeria.card4.titulo}]]</h3>
+                                <p>[[#{galeria.card4.texto}]]</p>
+                                <a th:href="@{/upload}" class="text-link">
+                                    [[#{galeria.crearIdea}]] ↗
+                                </a>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <div class="custom-design" id="diseno">
+                        <div>
+                            <span class="eyebrow">[[#{galeria.propio.eyebrow}]]</span>
+                            <h3>[[#{galeria.propio.titulo}]]</h3>
+                            <p>
+                                [[#{galeria.propio.texto}]]
+                            </p>
+                        </div>
+
+                        <a class="button button-gold" th:href="@{/upload}">
+                            [[#{galeria.propio.boton}]]
+                        </a>
+                    </div>
+
+                    <div class="center-action">
+                        <a class="button button-outline" th:href="@{/tienda}">
+                            [[#{galeria.explorar}]]
+                        </a>
+                    </div>
+
+                    <p class="demo-note">
+                        [[#{galeria.nota}]]
+                    </p>
+
+                </div>
+            </section>
+
+            <!-- 4. SOBRE NOSOTROS -->
+            <section class="about light-section" id="nosotros">
+                <div class="container about-grid">
+
+                    <div>
+                        <span class="eyebrow eyebrow-dark">[[#{nosotros.eyebrow}]]</span>
+
+                        <h2>[[#{nosotros.titulo}]]</h2>
+
+                        <p>
+                            [[#{nosotros.texto}]]
+                        </p>
+
+                        <div class="about-pillar">
+                            <span class="pillar-number">01</span>
+                            <div>
+                                <h3>[[#{nosotros.paso1.titulo}]]</h3>
+                                <p>[[#{nosotros.paso1.texto}]]</p>
+                            </div>
+                        </div>
+
+                        <div class="about-pillar">
+                            <span class="pillar-number">02</span>
+                            <div>
+                                <h3>[[#{nosotros.paso2.titulo}]]</h3>
+                                <p>[[#{nosotros.paso2.texto}]]</p>
+                            </div>
+                        </div>
+
+                        <div class="about-pillar">
+                            <span class="pillar-number">03</span>
+                            <div>
+                                <h3>[[#{nosotros.paso3.titulo}]]</h3>
+                                <p>[[#{nosotros.paso3.texto}]]</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <aside class="values-card">
+                        <span class="eyebrow">[[#{nosotros.esencia.eyebrow}]]</span>
+                        <h3>[[#{nosotros.esencia.titulo}]]</h3>
+
+                        <ul>
+                            <li>✦ [[#{nosotros.esencia.valor1}]]</li>
+                            <li>✦ [[#{nosotros.esencia.valor2}]]</li>
+                            <li>✦ [[#{nosotros.esencia.valor3}]]</li>
+                            <li>✦ [[#{nosotros.esencia.valor4}]]</li>
+                        </ul>
+                    </aside>
+
+                </div>
+            </section>
+
+            <!-- 5. CÓMO AGENDAR -->
+            <section class="booking dark-section" id="agendar">
+                <div class="container">
+
+                    <div class="section-heading heading-light">
+                        <span class="eyebrow">[[#{agendar.eyebrow}]]</span>
+                        <h2>[[#{agendar.titulo1}]] <span>[[#{agendar.titulo2}]]</span></h2>
+                        <p>[[#{agendar.texto}]]</p>
+                    </div>
+
+                    <div class="steps-grid">
+                        <article class="step-card">
+                            <span class="step-number">01</span>
+                            <h3>[[#{agendar.paso1.titulo}]]</h3>
+                            <p>[[#{agendar.paso1.texto}]]</p>
+                        </article>
+
+                        <article class="step-card">
+                            <span class="step-number">02</span>
+                            <h3>[[#{agendar.paso2.titulo}]]</h3>
+                            <p>[[#{agendar.paso2.texto}]]</p>
+                        </article>
+
+                        <article class="step-card">
+                            <span class="step-number">03</span>
+                            <h3>[[#{agendar.paso3.titulo}]]</h3>
+                            <p>[[#{agendar.paso3.texto}]]</p>
+                        </article>
+
+                        <article class="step-card">
+                            <span class="step-number">04</span>
+                            <h3>[[#{agendar.paso4.titulo}]]</h3>
+                            <p>[[#{agendar.paso4.texto}]]</p>
+                        </article>
+                    </div>
+
+                    <div class="center-action">
+                        <a class="button button-gold"
+                           href="https://wa.me/50684743842"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            [[#{agendar.boton}]]
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 6. RESEÑAS -->
+            <section class="reviews light-section" id="resenas">
+                <div class="container">
+
+                    <div class="section-heading heading-dark">
+                        <span class="eyebrow eyebrow-dark">[[#{resenas.eyebrow}]]</span>
+                        <h2>[[#{resenas.titulo1}]] <span>[[#{resenas.titulo2}]]</span></h2>
+                        <p>[[#{resenas.texto}]]</p>
+                    </div>
+
+                    <div class="reviews-grid">
+
+                        <div class="rating-panel">
+                            <span class="rating-label">[[#{resenas.valoracion}]]</span>
+                            <strong class="rating-number">5.0</strong>
+                            <div class="stars" aria-label="Ejemplo visual de cinco estrellas">
+                                ★★★★★
+                            </div>
+                            <p>[[#{resenas.calificacion}]]</p>
+                            <small>
+                                [[#{resenas.aviso}]]
+                            </small>
+                        </div>
+
+                        <div class="review-cards">
+                            <article class="review-card">
+                                <span class="review-mark" aria-hidden="true">“</span>
+                                <h3>[[#{resenas.card1.titulo}]]</h3>
+                                <p>
+                                    [[#{resenas.card1.texto}]]
+                                </p>
+                                <small>[[#{resenas.ejemplo}]]</small>
+                            </article>
+
+                            <article class="review-card">
+                                <span class="review-mark" aria-hidden="true">“</span>
+                                <h3>[[#{resenas.card2.titulo}]]</h3>
+                                <p>
+                                    [[#{resenas.card2.texto}]]
+                                </p>
+                                <small>[[#{resenas.ejemplo}]]</small>
+                            </article>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. PREGUNTAS FRECUENTES -->
+            <section class="faq dark-section" id="consultas">
+                <div class="container faq-grid">
+
+                    <div class="section-heading heading-light faq-intro">
+                        <span class="eyebrow">[[#{faq.eyebrow}]]</span>
+                        <h2>[[#{faq.titulo}]]</h2>
+                        <p>
+                            [[#{faq.texto}]]
+                        </p>
+
+                        <a class="button button-gold"
+                           href="https://wa.me/50684743842"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            [[#{faq.boton}]]
+                        </a>
+                    </div>
+
+                    <div class="faq-list">
+                        <details class="faq-item">
+                            <summary>[[#{faq.p1.pregunta}]]</summary>
+                            <p>[[#{faq.p1.respuesta}]]</p>
+                        </details>
+
+                        <details class="faq-item">
+                            <summary>[[#{faq.p2.pregunta}]]</summary>
+                            <p>[[#{faq.p2.respuesta}]]</p>
+                        </details>
+
+                        <details class="faq-item">
+                            <summary>[[#{faq.p3.pregunta}]]</summary>
+                            <p>[[#{faq.p3.respuesta}]]</p>
+                        </details>
+
+                        <details class="faq-item">
+                            <summary>[[#{faq.p4.pregunta}]]</summary>
+                            <p>[[#{faq.p4.respuesta}]]</p>
+                        </details>
+
+                        <details class="faq-item">
+                            <summary>[[#{faq.p5.pregunta}]]</summary>
+                            <p>[[#{faq.p5.respuesta}]]</p>
+                        </details>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 8. UBICACIÓN -->
+            <section class="location light-section" id="ubicacion">
+                <div class="container location-grid">
+
+                    <div>
+                        <span class="eyebrow eyebrow-dark">[[#{ubicacion.eyebrow}]]</span>
+                        <h2>[[#{ubicacion.titulo}]] <span>San José</span></h2>
+
+                        <p>
+                            [[#{ubicacion.texto}]]
+                        </p>
+
+                        <div class="location-placeholder">
+                            <strong>[[#{ubicacion.demo}]]</strong>
+                            <span>San José, Costa Rica</span>
+                            <small>[[#{ubicacion.pendiente}]]</small>
+                        </div>
+
+                        <div class="button-group">
+                            <a class="button button-gold"
+                               href="https://www.google.com/maps/search/?api=1&query=San+Jose+Costa+Rica"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                [[#{ubicacion.abrir}]]
+                            </a>
+
+                            <a class="button button-dark"
+                               href="https://www.google.com/maps/dir/?api=1&destination=San+Jose+Costa+Rica"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                [[#{ubicacion.indicaciones}]]
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="map-frame">
+                        <iframe
+                            src="https://maps.google.com/maps?q=San%20Jos%C3%A9%2C%20Costa%20Rica&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                            title="Mapa de demostración de San José, Costa Rica"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 9. CONTACTO FINAL -->
+            <section class="final-cta dark-section" id="contacto">
+                <div class="container final-cta-inner">
+                    <span class="eyebrow">[[#{contacto.eyebrow}]]</span>
+
+                    <h2>[[#{contacto.titulo}]]</h2>
+
+                    <p>
+                        [[#{contacto.texto}]]
+                    </p>
+
+                    <a class="button button-gold button-large"
+                       href="https://wa.me/50684743842?text=Hola%2C%20quiero%20hablar%20sobre%20mi%20pr%C3%B3ximo%20dise%C3%B1o."
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <span class="whatsapp-icon" aria-hidden="true">◉</span>
+                        [[#{contacto.boton}]]
+                    </a>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- PIE DE PÁGINA -->
+        <footer class="site-footer">
+            <div class="container footer-main">
+
+                <a class="brand footer-brand"
+                   th:href="@{/}"
+                   aria-label="InkSticker, volver al inicio">
+                    <span class="brand-symbol">I</span>
+                    <span>Ink<span class="brand-highlight">Sticker</span></span>
+                </a>
+
+                <p>[[#{footer.lema}]]</p>
+
+                <div class="footer-links">
+                    <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                    <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                    <a href="#nosotros">[[#{footer.nosotros}]]</a>
+                    <a href="#ubicacion">[[#{footer.ubicacion}]]</a>
+                    <a th:href="@{/(lang=es)}">Español</a>
+                    <a th:href="@{/(lang=en)}">English</a>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <div class="container">
+                    <p>
+                        © 2026 InkSticker.
+                        <span> | </span>
+                        [[#{footer.aviso}]]
+                    </p>
+                </div>
+            </div>
+        </footer>
+
+        <a class="whatsapp-float"
+           href="https://wa.me/50684743842"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Chatear por WhatsApp con InkSticker">
+            <span aria-hidden="true">◉</span>
+        </a>
+
+        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+    </body>
+</html>

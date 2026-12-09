@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Mi cuenta | InkSticker</title>
+
+        <!-- CSS EXTERNO -->
+        <link rel="stylesheet" th:href="@{/css/Cuenta.css}">
+    </head>
+
+    <body>
+
+        <!-- CONTENEDOR PRINCIPAL -->
+
+        <main class="container">
+
+            <!-- LOGO -->
+
+            <div class="logo">
+                Ink<span>Sticker</span>
+            </div>
+
+            <!-- TITULO -->
+
+            <h1>[[#{cuenta.titulo}]]</h1>
+
+            <p class="description">
+                [[#{cuenta.texto}]]
+            </p>
+
+            <!-- OPCIONES -->
+
+            <div class="options">
+
+                <!-- INICIAR SESION -->
+
+                <section class="option">
+
+                    <h2>[[#{cuenta.tengo.titulo}]]</h2>
+
+                    <p>
+                        [[#{cuenta.tengo.texto}]]
+                    </p>
+
+                    <a class="button" th:href="@{/login}">
+                        [[#{comun.iniciarSesion}]]
+                    </a>
+
+                </section>
+
+                <!-- REGISTRO -->
+
+                <section class="option">
+
+                    <h2>[[#{cuenta.nuevo.titulo}]]</h2>
+
+                    <p>
+                        [[#{cuenta.nuevo.texto}]]
+                    </p>
+
+                    <a class="button secondary" th:href="@{/registro}">
+                        [[#{comun.crearCuenta}]]
+                    </a>
+
+                </section>
+
+            </div>
+
+            <!-- VOLVER AL INICIO -->
+
+            <a class="back" th:href="@{/}">
+                ← [[#{comun.volverPrincipal}]]
+            </a>
+
+        </main>
+
+    </body>
+</html>

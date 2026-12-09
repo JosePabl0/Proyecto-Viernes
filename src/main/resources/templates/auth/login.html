@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión | InkSticker</title>
+
+    <!-- CSS COMPARTIDO DE CUENTA -->
+    <link rel="stylesheet" th:href="@{/css/Cuenta.css}">
+</head>
+
+<body>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+
+    <main class="auth-container">
+
+        <!-- LOGO -->
+
+        <div class="logo">
+            Ink<span>Sticker</span>
+        </div>
+
+        <!-- TITULO -->
+
+        <h1>[[#{login.titulo}]]</h1>
+
+        <p class="subtitle">
+            [[#{login.texto}]]
+        </p>
+
+        <!-- MENSAJE DE REGISTRO EXITOSO -->
+
+        <div class="message success" th:if="${param.registrado}">
+            [[#{login.registrado}]]
+        </div>
+
+        <!-- MENSAJE DE ERROR -->
+
+        <div class="message error" th:if="${param.error}">
+            [[#{login.error}]]
+        </div>
+
+        <!-- MENSAJE DE CIERRE DE SESION -->
+
+        <div class="message success" th:if="${param.logout}">
+            [[#{login.logout}]]
+        </div>
+
+        <!-- FORMULARIO DE LOGIN -->
+
+        <form th:action="@{/login}" method="post">
+
+            <!-- CORREO -->
+
+            <div class="form-group">
+
+                <label for="correo">
+                    [[#{comun.correo}]]
+                </label>
+
+                <input
+                    type="email"
+                    id="correo"
+                    name="correo"
+                    placeholder="tucorreo@ejemplo.com"
+                    autocomplete="email"
+                    required>
+
+            </div>
+
+            <!-- CONTRASEÑA -->
+
+            <div class="form-group">
+
+                <label for="contrasena">
+                    [[#{comun.contrasena}]]
+                </label>
+
+                <input
+                    type="password"
+                    id="contrasena"
+                    name="contrasena"
+                    placeholder="Ingresa tu contraseña"
+                    autocomplete="current-password"
+                    required>
+
+            </div>
+
+            <!-- BOTON -->
+
+            <button type="submit">
+                [[#{comun.iniciarSesion}]]
+            </button>
+
+        </form>
+
+        <!-- ENLACE A REGISTRO -->
+
+        <div class="links">
+
+            [[#{login.sinCuenta}]]
+
+            <a th:href="@{/registro}">
+                [[#{comun.crearCuenta}]]
+            </a>
+
+        </div>
+
+        <!-- VOLVER -->
+
+        <a class="back" th:href="@{/}">
+            ← [[#{comun.volverInicio}]]
+        </a>
+
+    </main>
+
+</body>
+</html>

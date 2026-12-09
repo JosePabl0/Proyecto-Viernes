@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>InkSticker | Upload tu diseño</title>
+
+        <meta name="description"
+              content="Comparte tu diseño personalizado con InkSticker.">
+
+        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+        <link rel="stylesheet" th:href="@{/css/home.css}">
+        <link rel="stylesheet" th:href="@{/css/Upload.css}">
+    </head>
+
+    <body>
+
+        <!-- CABECERA -->
+        <header class="site-header" id="inicio">
+
+            <div class="topbar">
+                <div class="container topbar-content">
+                    <a href="tel:+50684743842">☎ +506 8474 3842</a>
+                </div>
+            </div>
+
+            <nav class="main-nav" aria-label="Navegación principal">
+                <div class="container nav-content">
+
+                    <a class="brand" th:href="@{/}"
+                       aria-label="InkSticker, volver al inicio">
+                        <span class="brand-symbol">I</span>
+                        <span>Ink<span class="brand-highlight">Sticker</span></span>
+                    </a>
+
+                    <div class="nav-links">
+                        <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                        <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                        <a th:href="@{/upload}" class="active">[[#{menu.upload}]]</a>
+                        <a th:href="@{/carrito}">[[#{menu.carrito}]]</a>
+                        <a th:href="@{/cuenta}">[[#{menu.cuenta}]]</a>
+                        <div class="dropdown">
+                            <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                                [[#{menu.idioma}]]
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="?lang=es">Español</a></li>
+                                <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                            </ul>
+                        </div>
+
+                        <a class="button button-gold nav-cta"
+                           href="https://wa.me/50684743842"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            [[#{menu.cotizar}]]
+                        </a>
+                    </div>
+
+                </div>
+            </nav>
+        </header>
+
+        <main>
+
+            <!-- BANNER -->
+            <section class="upload-hero">
+                <div class="upload-hero-overlay"></div>
+
+                <div class="container upload-hero-content">
+                    <span class="eyebrow">[[#{upload.eyebrow}]]</span>
+
+                    <h1>
+                        [[#{upload.titulo1}]]<br>
+                        <span>[[#{upload.titulo2}]]</span>
+                    </h1>
+
+                    <p>
+                        [[#{upload.texto}]]
+                    </p>
+                </div>
+            </section>
+
+            <!-- FORMULARIO -->
+            <section class="upload-section">
+                <div class="container">
+
+                    <div class="upload-heading">
+                        <span class="eyebrow eyebrow-dark">[[#{upload.form.eyebrow}]]</span>
+
+                        <h2>[[#{upload.form.titulo1}]] <span>[[#{upload.form.titulo2}]]</span></h2>
+
+                        <p>
+                            [[#{upload.form.texto}]]
+                        </p>
+                    </div>
+
+                    <div class="upload-card">
+
+                        <div th:if="${mensaje}"
+                             style="margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; background-color: #163322; border: 1px solid #2b6e44; color: #b6f0c8;"
+                             th:text="${mensaje}">
+                        </div>
+
+                        <div th:if="${error}"
+                             style="margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; background-color: #38181c; border: 1px solid #8a2c36; color: #f5b7be;"
+                             th:text="${error}">
+                        </div>
+
+                        <form id="uploadForm"
+                              th:action="@{/upload}"
+                              method="post"
+                              enctype="multipart/form-data">
+
+                            <!-- INFORMACIÓN PERSONAL -->
+                            <div class="form-section">
+                                <div class="form-section-heading">
+                                    <span class="section-number">01</span>
+                                    <div>
+                                        <h3>[[#{comun.infoPersonal}]]</h3>
+                                        <p>[[#{upload.personal.texto}]]</p>
+                                    </div>
+                                </div>
+
+                                <div class="upload-form-grid">
+
+                                    <div class="upload-form-group">
+                                        <label for="nombre">[[#{comun.nombreCompleto}]] *</label>
+                                        <input type="text"
+                                               id="nombre"
+                                               name="nombre"
+                                               th:value="${usuarioActual != null ? usuarioActual.nombre : ''}"
+                                               th:readonly="${usuarioActual != null and usuarioActual.nombre != null and !#strings.isEmpty(usuarioActual.nombre)}"
+                                               placeholder="Escribe tu nombre completo"
+                                               maxlength="100"
+                                               autocomplete="name"
+                                               required>
+                                    </div>
+
+                                    <div class="upload-form-group">
+                                        <label for="telefono">[[#{upload.telefono}]] *</label>
+                                        <input type="tel"
+                                               id="telefono"
+                                               name="telefono"
+                                               th:value="${usuarioActual != null ? usuarioActual.telefono : ''}"
+                                               th:readonly="${usuarioActual != null and usuarioActual.telefono != null and !#strings.isEmpty(usuarioActual.telefono)}"
+                                               placeholder="+506 0000-0000"
+                                               maxlength="20"
+                                               autocomplete="tel"
+                                               required>
+                                    </div>
+
+                                    <div class="upload-form-group full-width">
+                                        <label for="correo">[[#{comun.correo}]] *</label>
+                                        <input type="email"
+                                               id="correo"
+                                               name="correo"
+                                               th:value="${usuarioActual != null ? usuarioActual.correo : ''}"
+                                               th:readonly="${usuarioActual != null and usuarioActual.correo != null and !#strings.isEmpty(usuarioActual.correo)}"
+                                               placeholder="tucorreo@ejemplo.com"
+                                               maxlength="150"
+                                               autocomplete="email"
+                                               required>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- INFORMACIÓN DEL DISEÑO -->
+                            <div class="form-section">
+                                <div class="form-section-heading">
+                                    <span class="section-number">02</span>
+                                    <div>
+                                        <h3>[[#{upload.detalles.titulo}]]</h3>
+                                        <p>[[#{upload.detalles.texto}]]</p>
+                                    </div>
+                                </div>
+
+                                <div class="upload-form-grid">
+
+                                    <div class="upload-form-group full-width">
+                                        <label for="servicio">[[#{upload.servicio}]] *</label>
+
+                                        <select id="servicio"
+                                                name="servicio"
+                                                required>
+
+                                            <option value="" disabled selected>
+                                                [[#{upload.seleccionaOpcion}]]
+                                            </option>
+
+                                            <option value="Tatuaje temporal personalizado">
+                                                [[#{upload.servicio1}]]
+                                            </option>
+
+                                            <option value="Sticker personalizado">
+                                                [[#{upload.servicio2}]]
+                                            </option>
+
+                                            <option value="Ambos">
+                                                [[#{upload.servicio3}]]
+                                            </option>
+
+                                            <option value="Otro">
+                                                [[#{upload.servicio4}]]
+                                            </option>
+
+                                        </select>
+                                    </div>
+
+                                    <div id="otroServicioGrupo"
+                                         class="upload-form-group full-width"
+                                         style="display: none;">
+                                        <label for="otroServicio">¿Qué tipo de servicio deseas? *</label>
+                                        <input type="text"
+                                               id="otroServicio"
+                                               name="otroServicio"
+                                               maxlength="120"
+                                               placeholder="Escribe qué tipo de servicio necesitas">
+                                    </div>
+
+                                    <div class="upload-form-group">
+                                        <label for="cantidad">[[#{upload.cantidad}]] *</label>
+
+                                        <input type="number"
+                                               id="cantidad"
+                                               name="cantidad"
+                                               min="1"
+                                               max="10000"
+                                               placeholder="Ej. 10"
+                                               required>
+                                    </div>
+
+                                    <div class="upload-form-group">
+                                        <label for="tamano">[[#{upload.tamano}]] *</label>
+
+                                        <select id="tamano"
+                                                name="tamano"
+                                                required>
+
+                                            <option value="" disabled selected>
+                                                [[#{upload.seleccionaTamano}]]
+                                            </option>
+
+                                            <option value="Pequeño (~5 cm)">
+                                                [[#{upload.tamano1}]]
+                                            </option>
+
+                                            <option value="Mediano (~10 cm)">
+                                                [[#{upload.tamano2}]]
+                                            </option>
+
+                                            <option value="Grande (~15 cm)">
+                                                [[#{upload.tamano3}]]
+                                            </option>
+
+                                            <option value="Personalizado">
+                                                [[#{upload.tamano4}]]
+                                            </option>
+
+                                        </select>
+                                    </div>
+
+                                    <div id="tamanoPersonalizadoGrupo"
+                                         class="upload-form-group full-width"
+                                         style="display: none;">
+                                        <label for="tamanoPersonalizado">Tamaño deseado *</label>
+                                        <input type="text"
+                                               id="tamanoPersonalizado"
+                                               name="tamanoPersonalizado"
+                                               maxlength="40"
+                                               placeholder="Ej. 8 cm x 5 cm o 12 cm de alto">
+                                    </div>
+
+                                    <div class="upload-form-group full-width">
+                                        <label for="descripcion">
+                                            [[#{upload.descripcion}]] *
+                                        </label>
+
+                                        <textarea id="descripcion"
+                                                  name="descripcion"
+                                                  rows="5"
+                                                  maxlength="1500"
+                                                  placeholder="Cuéntanos cómo imaginas tu diseño, colores, detalles y cualquier información importante..."
+                                                  required></textarea>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- CARGA DE ARCHIVOS -->
+                            <div class="form-section">
+                                <div class="form-section-heading">
+                                    <span class="section-number">03</span>
+                                    <div>
+                                        <h3>[[#{upload.archivos.titulo}]]</h3>
+                                        <p>[[#{upload.archivos.texto}]]</p>
+                                    </div>
+                                </div>
+
+                                <label for="archivos" class="upload-dropzone">
+
+                                    <span class="upload-icon" aria-hidden="true">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="48"
+                                             height="48"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.5"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round">
+
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+
+                                        <polyline points="17 8 12 3 7 8"/>
+
+                                        <line x1="12" y1="3" x2="12" y2="15"/>
+
+                                        </svg>
+                                    </span>
+
+                                    <strong>[[#{upload.dropzone.titulo}]]</strong>
+
+                                    <span class="dropzone-description">
+                                        [[#{upload.dropzone.texto}]]
+                                    </span>
+
+                                    <span class="dropzone-action">
+                                        [[#{upload.seleccionarArchivos}]]
+                                    </span>
+
+                                    <span class="dropzone-limit">
+                                        [[#{upload.variosArchivos}]]
+                                    </span>
+
+                                    <input type="file"
+                                           id="archivos"
+                                           name="archivos"
+                                           accept=".jpg,.jpeg,.png,.pdf"
+                                           multiple>
+
+                                </label>
+
+                                <div id="file-list" class="upload-file-list"
+                                     aria-live="polite"></div>
+
+                            </div>
+
+                            <!-- ACEPTACIÓN -->
+                            <div class="upload-terms">
+
+                                <label class="upload-checkbox">
+                                    <input type="checkbox"
+                                           name="acepta"
+                                           value="true"
+                                           required>
+
+                                    <span>
+                                        [[#{upload.confirmo}]] *
+                                    </span>
+                                </label>
+
+                            </div>
+
+                            <!-- BOTÓN -->
+                            <div class="upload-submit">
+
+                                <button type="submit"
+                                        class="button button-gold upload-submit-button">
+                                    [[#{upload.enviar}]]
+                                    <span aria-hidden="true">→</span>
+                                </button>
+
+                                <p>
+                                    [[#{upload.contacto}]]
+                                </p>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- BENEFICIOS -->
+            <section class="upload-benefits">
+                <div class="container">
+
+                    <div class="upload-benefits-grid">
+
+                        <article class="upload-benefit">
+                            <div class="benefit-icon">✦</div>
+                            <h3>[[#{upload.info1.titulo}]]</h3>
+                            <p>
+                                [[#{upload.info1.texto}]]
+                            </p>
+                        </article>
+
+                        <article class="upload-benefit">
+                            <div class="benefit-icon">◷</div>
+                            <h3>[[#{upload.info2.titulo}]]</h3>
+                            <p>
+                                [[#{upload.info2.texto}]]
+                            </p>
+                        </article>
+
+                        <article class="upload-benefit">
+                            <div class="benefit-icon">◇</div>
+                            <h3>[[#{upload.info3.titulo}]]</h3>
+                            <p>
+                                [[#{upload.info3.texto}]]
+                            </p>
+                        </article>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- INSPIRACIÓN -->
+            <section class="upload-inspiration">
+                <div class="container">
+
+                    <div class="upload-heading">
+                        <span class="eyebrow eyebrow-dark">[[#{upload.inspirate.eyebrow}]]</span>
+                        <h2>[[#{upload.inspirate.titulo1}]] <span>[[#{upload.inspirate.titulo2}]]</span></h2>
+                        <p>
+                            [[#{upload.inspirate.texto}]]
+                        </p>
+                    </div>
+
+                    <div class="upload-gallery">
+
+                        <div class="upload-gallery-item">
+                            <img src="https://images.unsplash.com/photo-1565058379802-bbe93b2f703a?auto=format&fit=crop&w=700&q=80"
+                                 alt="Inspiración de tatuajes temporales"
+                                 loading="lazy">
+                        </div>
+
+                        <div class="upload-gallery-item">
+                            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&q=80"
+                                 alt="Inspiración artística para diseños"
+                                 loading="lazy">
+                        </div>
+
+                        <div class="upload-gallery-item">
+                            <img src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=700&q=80"
+                                 alt="Ilustraciones creativas"
+                                 loading="lazy">
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="site-footer">
+            <div class="container footer-main">
+
+                <a class="brand footer-brand"
+                   th:href="@{/}"
+                   aria-label="InkSticker, volver al inicio">
+
+                    <span class="brand-symbol">I</span>
+                    <span>Ink<span class="brand-highlight">Sticker</span></span>
+
+                </a>
+
+                <p>[[#{footer.lema}]]</p>
+
+                <div class="footer-links">
+                    <a th:href="@{/}">[[#{menu.inicio}]]</a>
+                    <a th:href="@{/tienda}">[[#{menu.tienda}]]</a>
+                    <a th:href="@{/upload}">[[#{menu.upload}]]</a>
+                    <a th:href="@{/cuenta}">[[#{menu.cuenta}]]</a>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <div class="container">
+                    <p>© 2026 InkSticker. [[#{comun.derechos}]]</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- WHATSAPP -->
+        <a class="whatsapp-float"
+           href="https://wa.me/50684743842"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Contactar por WhatsApp"
+           title="Escríbenos por WhatsApp">
+            <span aria-hidden="true">◉</span>
+        </a>
+
+        <!-- VALIDACIONES DINÁMICAS Y ARCHIVOS SELECCIONADOS -->
+        <script>
+            const selectServicio = document.getElementById("servicio");
+            const otroServicioGrupo = document.getElementById("otroServicioGrupo");
+            const inputOtroServicio = document.getElementById("otroServicio");
+
+            const selectTamano = document.getElementById("tamano");
+            const tamanoPersonalizadoGrupo = document.getElementById("tamanoPersonalizadoGrupo");
+            const inputTamanoPersonalizado = document.getElementById("tamanoPersonalizado");
+            const uploadForm = document.getElementById("uploadForm");
+
+            function actualizarCamposCondicionales() {
+                const esOtro = selectServicio.value === "Otro";
+                otroServicioGrupo.style.display = esOtro ? "block" : "none";
+                inputOtroServicio.disabled = !esOtro;
+                inputOtroServicio.required = esOtro;
+                if (!esOtro) {
+                    inputOtroServicio.value = "";
+                }
+
+                const esPersonalizado = selectTamano.value === "Personalizado";
+                tamanoPersonalizadoGrupo.style.display = esPersonalizado ? "block" : "none";
+                inputTamanoPersonalizado.disabled = !esPersonalizado;
+                inputTamanoPersonalizado.required = esPersonalizado;
+                if (!esPersonalizado) {
+                    inputTamanoPersonalizado.value = "";
+                }
+            }
+
+            selectServicio.addEventListener("change", actualizarCamposCondicionales);
+            selectTamano.addEventListener("change", actualizarCamposCondicionales);
+            actualizarCamposCondicionales();
+
+            uploadForm.addEventListener("submit", function (event) {
+                actualizarCamposCondicionales();
+
+                if (selectServicio.value === "Otro" && inputOtroServicio.value.trim() === "") {
+                    event.preventDefault();
+                    inputOtroServicio.focus();
+                    return;
+                }
+
+                if (selectTamano.value === "Personalizado" && inputTamanoPersonalizado.value.trim() === "") {
+                    event.preventDefault();
+                    inputTamanoPersonalizado.focus();
+                }
+            });
+
+            const inputArchivos = document.getElementById("archivos");
+            const listaArchivos = document.getElementById("file-list");
+
+            inputArchivos.addEventListener("change", function () {
+
+                listaArchivos.innerHTML = "";
+
+                if (this.files.length > 0) {
+
+                    const titulo = document.createElement("p");
+                    titulo.className = "file-list-title";
+                    titulo.textContent = "Archivos seleccionados:";
+                    listaArchivos.appendChild(titulo);
+
+                    Array.from(this.files).forEach(function (archivo) {
+
+                        const elemento = document.createElement("div");
+                        elemento.className = "upload-file-item";
+                        elemento.textContent = "✓ " + archivo.name;
+
+                        listaArchivos.appendChild(elemento);
+
+                    });
+                }
+            });
+        </script>
+
+        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    </body>
+</html>
