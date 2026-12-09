@@ -17,7 +17,7 @@
     --container: 1180px;
 }
 
-- {
+*, *::before, *::after {
     box-sizing: border-box;
 }
 
