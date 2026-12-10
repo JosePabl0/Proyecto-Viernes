@@ -2,12 +2,8 @@ package com.inksticker.service.impl;
 
 import com.inksticker.entity.Usuario;
 import com.inksticker.repository.UsuarioRepository;
-import com.inksticker.service.CorreoService;
-import jakarta.mail.MessagingException;
 import java.time.LocalDateTime;
 import java.util.Locale;
-import java.util.UUID;
-import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,16 +13,13 @@ public class UsuarioServiceImpl {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private final CorreoService correoService;
 
     public UsuarioServiceImpl(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder,
-            CorreoService correoService) {
+            PasswordEncoder passwordEncoder) {
 
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
-        this.correoService = correoService;
     }
 
     @Transactional
@@ -61,71 +54,39 @@ public class UsuarioServiceImpl {
                 .findByCorreoIgnoreCase(correoNormalizado)
                 .orElse(null);
 
-        // Comprobar si ya existe una cuenta
         if (usuario != null) {
-
-            if (usuario.isVerificado()
-                    || !passwordEncoder.matches(
-                            contrasena, usuario.getContrasena())) {
-
-                throw new IllegalArgumentException(
-                        "Ya existe una cuenta registrada con ese correo.");
-            }
-
-        } else {
-
-            usuario = new Usuario();
-            usuario.setNombre(nombreNormalizado);
-            usuario.setCorreo(correoNormalizado);
-            usuario.setContrasena(
-                    passwordEncoder.encode(contrasena));
-        }
-
-        // Generar token de verificacion
-        String token = UUID.randomUUID().toString();
-
-        usuario.setVerificado(false);
-        usuario.setTokenVerificacion(token);
-        usuario.setExpiracionToken(
-                LocalDateTime.now().plusHours(24));
-
-        usuarioRepository.saveAndFlush(usuario);
-
-        // Enviar correo de activacion
-        try {
-
-            correoService.enviarCorreoVerificacion(
-                    usuario.getCorreo(),
-                    usuario.getNombre(),
-                    token
-            );
-
-        } catch (MessagingException | MailException ex) {
-
             throw new IllegalArgumentException(
-                    "No se pudo enviar el correo de verificación. "
-                    + "Inténtalo nuevamente.", ex);
+                    "Ya existe una cuenta registrada con ese correo.");
         }
 
-        return usuario;
+        usuario = new Usuario();
+        usuario.setNombre(nombreNormalizado);
+        usuario.setCorreo(correoNormalizado);
+        usuario.setContrasena(passwordEncoder.encode(contrasena));
+        usuario.setVerificado(true);
+        usuario.setTokenVerificacion(null);
+        usuario.setExpiracionToken(null);
+
+        return usuarioRepository.saveAndFlush(usuario);
     }
 
-    // Verificar y activar la cuenta
+    // Se mantiene por compatibilidad si algún controlador o prueba lo invoca
     @Transactional
     public boolean verificarCuenta(String token) {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
 
         Usuario usuario = usuarioRepository
                 .findByTokenVerificacion(token)
                 .orElse(null);
 
-        if (usuario == null || usuario.isVerificado()) {
+        if (usuario == null) {
             return false;
         }
 
-        if (usuario.getExpiracionToken() == null
-                || !usuario.getExpiracionToken()
-                        .isAfter(LocalDateTime.now())) {
-
+        if (usuario.getExpiracionToken() != null
+                && !usuario.getExpiracionToken().isAfter(LocalDateTime.now())) {
             return false;
         }
 
@@ -134,7 +95,6 @@ public class UsuarioServiceImpl {
         usuario.setExpiracionToken(null);
 
         usuarioRepository.save(usuario);
-
         return true;
     }
 }

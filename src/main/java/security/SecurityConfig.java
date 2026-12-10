@@ -41,7 +41,7 @@ public class SecurityConfig {
                             .withUsername(usuario.getCorreo())
                             .password(usuario.getContrasena())
                             .roles(rolLimpio)
-                            .disabled(!usuario.isVerificado())
+                            .disabled(false)
                             .build();
                 })
                 .orElseThrow(() -> new UsernameNotFoundException(
@@ -107,13 +107,13 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/admin", "/admin/**")
                     .hasRole("ADMIN")
-                    .requestMatchers(
+                .requestMatchers(
                     "/perfil",
                     "/perfil/**",
                     "/pedido/**",
                     "/carrito/confirmar",
                     "/carrito/pago"
-                    ).authenticated()
+                ).authenticated()
                 .anyRequest().permitAll()
             )
             .formLogin(form -> form

@@ -13,6 +13,7 @@ import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.util.UUID;
 
 @Controller
 @RequestMapping("/carrito")
@@ -163,8 +163,8 @@ public class CarritoController {
 
         return "cart/pago";
     }
-    // Procesar el pago
 
+    // Procesar el pago
     @PostMapping("/pago")
     public String procesarPago(
             @RequestParam String metodoPago,
@@ -218,6 +218,7 @@ public class CarritoController {
 
         return "redirect:/carrito";
     }
+
     /**
      * Método auxiliar listo para invocar desde el flujo/pasarela de pagos
      * cuando el pago del usuario haya sido confirmado como aprobado.

@@ -13,6 +13,14 @@ SET NAMES utf8mb4;
 SET CHARACTER SET utf8mb4;
 
 -- ----------------------------------------------------------------------------
+--  administrador
+-- ----------------------------------------------------------------------------
+UPDATE usuarios
+SET verificado = 1
+WHERE correo = 'admin@gmail.com';
+SELECT id, nombre, correo, rol, verificado FROM usuarios;
+
+-- ----------------------------------------------------------------------------
 -- 1. USUARIOS
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS usuarios (

@@ -66,8 +66,10 @@ public class Usuario {
     @Size(max = 30)
     @Column(nullable = false, length = 30)
     private String rol = "USER";
+
     @Column(nullable = false)
     private boolean verificado = false;
+
     @Column(length = 100, unique = true)
     private String tokenVerificacion;
 
@@ -184,5 +186,5 @@ public class Usuario {
 
     public void setExpiracionToken(LocalDateTime expiracionToken) {
         this.expiracionToken = expiracionToken;
-}
+    }
 }

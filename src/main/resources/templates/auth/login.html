@@ -33,6 +33,7 @@
 
         <!-- MENSAJE DE REGISTRO EXITOSO -->
         <div class="message success" th:if="${param.registrado}">
+            [[#{login.registrado}]]
             Tu cuenta fue creada correctamente.
             Revisa tu correo electrónico para activarla.
         </div>
@@ -52,6 +53,7 @@
         <!-- MENSAJE DE ERROR -->
 
         <div class="message error" th:if="${param.error}">
+            [[#{login.error}]]
             El correo o la contraseña son incorrectos.
             Si acabas de registrarte, verifica tu correo electrónico.
         </div>
