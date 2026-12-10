@@ -94,7 +94,7 @@
                         <div th:each="b, iter : ${bannersHero}"
                              th:class="'hero-slide' + (${iter.first} ? ' is-active' : '')"
                              th:attr="aria-hidden=${!iter.first}">
-                            <img th:src="${#strings.startsWith(b.imagen, 'http') ? b.imagen : @{${b.imagen}}}"
+                            <img th:src="${#strings.startsWith(b.imagen, 'http')} ? ${b.imagen} : (${b.imagen != null and !#strings.isEmpty(b.imagen)} ? @{${b.imagen}} : 'https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?auto=format&fit=crop&w=1800&q=85')"
                                  th:alt="${b.titulo}"
                                  th:attr="fetchpriority=${iter.first} ? 'high' : null, loading=${iter.first} ? null : 'lazy'">
                         </div>
@@ -131,7 +131,7 @@
                         <div class="button-group">
                             <a th:if="${bannersHero[0].urlBoton != null and !#strings.isEmpty(bannersHero[0].urlBoton)}"
                                class="button button-gold"
-                               th:href="${#strings.startsWith(bannersHero[0].urlBoton, 'http') ? bannersHero[0].urlBoton : @{${bannersHero[0].urlBoton}}}"
+                               th:href="${#strings.startsWith(bannersHero[0].urlBoton, 'http')} ? ${bannersHero[0].urlBoton} : @{${bannersHero[0].urlBoton}}"
                                th:text="${bannersHero[0].textoBoton != null and !#strings.isEmpty(bannersHero[0].textoBoton) ? bannersHero[0].textoBoton : #messages.msg('hero.explorar')}">
                                 [[#{hero.explorar}]]
                             </a>
@@ -290,7 +290,7 @@
                     <div class="product-grid">
                         <article class="product-card" th:each="bp : ${bannersPromo}">
                             <div class="product-image">
-                                <img th:src="${#strings.startsWith(bp.imagen, 'http') ? bp.imagen : @{${bp.imagen}}}"
+                                <img th:src="${#strings.startsWith(bp.imagen, 'http')} ? ${bp.imagen} : (${bp.imagen != null and !#strings.isEmpty(bp.imagen)} ? @{${bp.imagen}} : 'https://images.unsplash.com/photo-1565058379802-bbe93b2f703a?auto=format&fit=crop&w=700&q=80')"
                                      th:alt="${bp.titulo}"
                                      loading="lazy">
                                 <span class="product-tag" th:text="${bp.tipo}">PROMO</span>
@@ -299,7 +299,7 @@
                                 <h3 th:text="${bp.titulo}">Promoción</h3>
                                 <p th:text="${bp.subtitulo}">Descripción</p>
                                 <a th:if="${bp.urlBoton != null and !#strings.isEmpty(bp.urlBoton)}"
-                                   th:href="${#strings.startsWith(bp.urlBoton, 'http') ? bp.urlBoton : @{${bp.urlBoton}}}"
+                                   th:href="${#strings.startsWith(bp.urlBoton, 'http')} ? ${bp.urlBoton} : @{${bp.urlBoton}}"
                                    class="text-link">
                                     <span th:text="${bp.textoBoton != null and !#strings.isEmpty(bp.textoBoton) ? bp.textoBoton : 'Ver más'}">Ver más</span> ↗
                                 </a>
@@ -308,7 +308,7 @@
 
                         <article class="product-card" th:each="bs : ${bannersSeccion}">
                             <div class="product-image">
-                                <img th:src="${#strings.startsWith(bs.imagen, 'http') ? bs.imagen : @{${bs.imagen}}}"
+                                <img th:src="${#strings.startsWith(bs.imagen, 'http')} ? ${bs.imagen} : (${bs.imagen != null and !#strings.isEmpty(bs.imagen)} ? @{${bs.imagen}} : 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&q=80')"
                                      th:alt="${bs.titulo}"
                                      loading="lazy">
                                 <span class="product-tag" th:text="${bs.tipo}">SECCION</span>
@@ -317,7 +317,7 @@
                                 <h3 th:text="${bs.titulo}">Destacado</h3>
                                 <p th:text="${bs.subtitulo}">Descripción</p>
                                 <a th:if="${bs.urlBoton != null and !#strings.isEmpty(bs.urlBoton)}"
-                                   th:href="${#strings.startsWith(bs.urlBoton, 'http') ? bs.urlBoton : @{${bs.urlBoton}}}"
+                                   th:href="${#strings.startsWith(bs.urlBoton, 'http')} ? ${bs.urlBoton} : @{${bs.urlBoton}}"
                                    class="text-link">
                                     <span th:text="${bs.textoBoton != null and !#strings.isEmpty(bs.textoBoton) ? bs.textoBoton : 'Ver más'}">Ver más</span> ↗
                                 </a>
@@ -715,28 +715,28 @@
 
                     <div>
                         <span class="eyebrow eyebrow-dark">[[#{ubicacion.eyebrow}]]</span>
-                        <h2>[[#{ubicacion.titulo}]] <span>San José</span></h2>
+                        <h2>[[#{ubicacion.titulo}]] San José</h2>
 
                         <p>
                             [[#{ubicacion.texto}]]
                         </p>
 
-                        <div class="location-placeholder">
+                        <div class="location-box">
                             <strong>[[#{ubicacion.demo}]]</strong>
-                            <span>San José, Costa Rica</span>
+                            <p>San José, Costa Rica</p>
                             <small>[[#{ubicacion.pendiente}]]</small>
                         </div>
 
                         <div class="button-group">
-                            <a class="button button-gold"
-                               href="https://www.google.com/maps/search/?api=1&query=San+Jose+Costa+Rica"
+                            <a class="button button-dark"
+                               href="https://maps.google.com/?q=San+Jose,Costa+Rica"
                                target="_blank"
                                rel="noopener noreferrer">
                                 [[#{ubicacion.abrir}]]
                             </a>
 
-                            <a class="button button-dark"
-                               href="https://www.google.com/maps/dir/?api=1&destination=San+Jose+Costa+Rica"
+                            <a class="button button-outline-dark"
+                               href="https://wa.me/50684743842"
                                target="_blank"
                                rel="noopener noreferrer">
                                 [[#{ubicacion.indicaciones}]]
@@ -744,21 +744,14 @@
                         </div>
                     </div>
 
-                    <div class="map-frame">
-                        <iframe
-                            src="https://maps.google.com/maps?q=San%20Jos%C3%A9%2C%20Costa%20Rica&t=&z=13&ie=UTF8&iwloc=&output=embed"
-                            title="Mapa de demostración de San José, Costa Rica"
-                            loading="lazy"
-                            referrerpolicy="no-referrer-when-downgrade">
-                        </iframe>
-                    </div>
+                    <div class="location-map"></div>
 
                 </div>
             </section>
 
-            <!-- 9. CONTACTO FINAL -->
-            <section class="final-cta dark-section" id="contacto">
-                <div class="container final-cta-inner">
+            <!-- 9. CONTACTO -->
+            <section class="contact dark-section" id="contacto">
+                <div class="container contact-box">
                     <span class="eyebrow">[[#{contacto.eyebrow}]]</span>
 
                     <h2>[[#{contacto.titulo}]]</h2>
@@ -767,11 +760,11 @@
                         [[#{contacto.texto}]]
                     </p>
 
-                    <a class="button button-gold button-large"
-                       href="https://wa.me/50684743842?text=Hola%2C%20quiero%20hablar%20sobre%20mi%20pr%C3%B3ximo%20dise%C3%B1o."
+                    <a class="button button-gold"
+                       href="https://wa.me/50684743842?text=Hola%2C%20me%20gustar%C3%ADa%20hacer%20una%20consulta%20en%20InkSticker."
                        target="_blank"
                        rel="noopener noreferrer">
-                        <span class="whatsapp-icon" aria-hidden="true">◉</span>
+                        <span>◉</span>
                         [[#{contacto.boton}]]
                     </a>
                 </div>
@@ -781,16 +774,16 @@
 
         <!-- PIE DE PÁGINA -->
         <footer class="site-footer">
-            <div class="container footer-main">
+            <div class="container footer-top">
 
-                <a class="brand footer-brand"
-                   th:href="@{/}"
-                   aria-label="InkSticker, volver al inicio">
-                    <span class="brand-symbol">I</span>
-                    <span>Ink<span class="brand-highlight">Sticker</span></span>
-                </a>
+                <div class="footer-brand">
+                    <a class="brand" th:href="@{/}">
+                        <span class="brand-symbol">I</span>
+                        <span>Ink<span class="brand-highlight">Sticker</span></span>
+                    </a>
 
-                <p>[[#{footer.lema}]]</p>
+                    <p>[[#{footer.lema}]]</p>
+                </div>
 
                 <div class="footer-links">
                     <a th:href="@{/}">[[#{menu.inicio}]]</a>
@@ -804,11 +797,11 @@
             </div>
 
             <div class="footer-bottom">
-                <div class="container">
+                <div class="container footer-bottom-content">
                     <p>
                         © 2026 InkSticker.
-                        <span> | </span>
-                        [[#{footer.aviso}]]
+                         | 
+                        <a href="#contacto">[[#{footer.aviso}]]</a>
                     </p>
                 </div>
             </div>
@@ -818,11 +811,9 @@
            href="https://wa.me/50684743842"
            target="_blank"
            rel="noopener noreferrer"
-           aria-label="Chatear por WhatsApp con InkSticker">
-            <span aria-hidden="true">◉</span>
+           aria-label="Chatear por WhatsApp">
+            <span>◉</span>
         </a>
-
-        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
     </body>
 </html>
