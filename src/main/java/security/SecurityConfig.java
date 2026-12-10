@@ -41,6 +41,7 @@ public class SecurityConfig {
                             .withUsername(usuario.getCorreo())
                             .password(usuario.getContrasena())
                             .roles(rolLimpio)
+                            .disabled(false)
                             .build();
                 })
                 .orElseThrow(() -> new UsernameNotFoundException(
@@ -98,6 +99,7 @@ public class SecurityConfig {
                     "/cuenta",
                     "/login",
                     "/registro",
+                    "/verificar",
                     "/css/**",
                     "/js/**",
                     "/images/**",
@@ -108,7 +110,9 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/perfil",
                     "/perfil/**",
-                    "/pedido/**"
+                    "/pedido/**",
+                    "/carrito/confirmar",
+                    "/carrito/pago"
                 ).authenticated()
                 .anyRequest().permitAll()
             )

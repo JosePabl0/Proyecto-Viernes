@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Pasarela de pago | InkSticker</title>
+
+        <link rel="stylesheet"
+              th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+
+        <style>
+            body {
+                background-color: #121212;
+                color: white;
+            }
+
+            .pago-container {
+                max-width: 500px;
+                margin: 60px auto;
+                padding: 35px;
+                background-color: #1c1c1c;
+                border-radius: 15px;
+                border: 1px solid #333;
+            }
+
+            .dorado {
+                color: #d4aa42;
+            }
+
+            .metodo-pago {
+                border: 1px solid #444;
+                border-radius: 8px;
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .form-check-input:checked {
+                background-color: #d4aa42;
+                border-color: #d4aa42;
+            }
+
+            .btn-pagar {
+                background-color: #d4aa42;
+                color: #121212;
+                font-weight: bold;
+            }
+
+            .btn-pagar:hover {
+                background-color: #b99032;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <main class="container">
+
+            <div class="pago-container">
+
+                <!-- Encabezado -->
+                <h1 class="text-center mb-4">
+                    Ink<span class="dorado">Sticker</span>
+                </h1>
+
+                <hr class="dorado">
+
+                <h3>Finalizar compra</h3>
+
+                <p class="text-white-50">
+                    Selecciona tu método de pago.
+                </p>
+
+                <div th:if="${error}" class="alert alert-danger"
+                     th:text="${error}">
+                </div>
+
+                <!-- Formulario de pago -->
+                <form th:action="@{/carrito/pago}" method="post">
+
+                    <div class="metodo-pago">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="metodoPago"
+                                   id="tarjeta"
+                                   value="TARJETA"
+                                   checked required>
+
+                            <label class="form-check-label" for="tarjeta">
+                                Tarjeta de crédito o débito
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="metodo-pago">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="metodoPago"
+                                   id="sinpe"
+                                   value="SINPE"
+                                   required>
+
+                            <label class="form-check-label" for="sinpe">
+                                SINPE Móvil
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Total de la compra -->
+                    <div class="d-flex justify-content-between mb-4">
+
+                        <h5>Total a pagar</h5>
+
+                        <h4 class="dorado">
+                            ₡<span th:text="${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}"></span>
+                        </h4>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-pagar w-100">
+                        Confirmar pago
+                    </button>
+
+                    <p class="text-white-50 text-center small mt-3">
+                        Pago simulado. No se realizará ningún cobro real.
+                    </p>
+
+                </form>
+
+                <a th:href="@{/carrito}"
+                   class="btn btn-outline-light w-100">
+                    Volver al carrito
+                </a>
+
+            </div>
+
+        </main>
+
+    </body>
+</html>

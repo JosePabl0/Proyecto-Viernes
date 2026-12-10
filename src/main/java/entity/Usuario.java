@@ -10,6 +10,7 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(
@@ -65,6 +66,14 @@ public class Usuario {
     @Size(max = 30)
     @Column(nullable = false, length = 30)
     private String rol = "USER";
+
+    @Column(nullable = false)
+    private boolean verificado = false;
+
+    @Column(length = 100, unique = true)
+    private String tokenVerificacion;
+
+    private LocalDateTime expiracionToken;
 
     public Usuario() {
     }
@@ -153,5 +162,29 @@ public class Usuario {
 
     public void setRol(String rol) {
         this.rol = rol;
+    }
+
+    public boolean isVerificado() {
+        return verificado;
+    }
+
+    public void setVerificado(boolean verificado) {
+        this.verificado = verificado;
+    }
+
+    public String getTokenVerificacion() {
+        return tokenVerificacion;
+    }
+
+    public void setTokenVerificacion(String tokenVerificacion) {
+        this.tokenVerificacion = tokenVerificacion;
+    }
+
+    public LocalDateTime getExpiracionToken() {
+        return expiracionToken;
+    }
+
+    public void setExpiracionToken(LocalDateTime expiracionToken) {
+        this.expiracionToken = expiracionToken;
     }
 }

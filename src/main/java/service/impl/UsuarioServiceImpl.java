@@ -2,6 +2,7 @@ package com.inksticker.service.impl;
 
 import com.inksticker.entity.Usuario;
 import com.inksticker.repository.UsuarioRepository;
+import java.time.LocalDateTime;
 import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ public class UsuarioServiceImpl {
     public UsuarioServiceImpl(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder) {
+
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -26,7 +28,9 @@ public class UsuarioServiceImpl {
             String correo,
             String contrasena) {
 
-        String nombreNormalizado = nombre == null ? "" : nombre.trim();
+        String nombreNormalizado = nombre == null
+                ? "" : nombre.trim();
+
         String correoNormalizado = correo == null
                 ? ""
                 : correo.trim().toLowerCase(Locale.ROOT);
@@ -46,16 +50,51 @@ public class UsuarioServiceImpl {
                     "La contraseña debe tener al menos 8 caracteres.");
         }
 
-        if (usuarioRepository.existsByCorreoIgnoreCase(correoNormalizado)) {
+        Usuario usuario = usuarioRepository
+                .findByCorreoIgnoreCase(correoNormalizado)
+                .orElse(null);
+
+        if (usuario != null) {
             throw new IllegalArgumentException(
                     "Ya existe una cuenta registrada con ese correo.");
         }
 
-        Usuario usuario = new Usuario();
+        usuario = new Usuario();
         usuario.setNombre(nombreNormalizado);
         usuario.setCorreo(correoNormalizado);
         usuario.setContrasena(passwordEncoder.encode(contrasena));
+        usuario.setVerificado(true);
+        usuario.setTokenVerificacion(null);
+        usuario.setExpiracionToken(null);
 
-        return usuarioRepository.save(usuario);
+        return usuarioRepository.saveAndFlush(usuario);
+    }
+
+    // Se mantiene por compatibilidad si algún controlador o prueba lo invoca
+    @Transactional
+    public boolean verificarCuenta(String token) {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
+
+        Usuario usuario = usuarioRepository
+                .findByTokenVerificacion(token)
+                .orElse(null);
+
+        if (usuario == null) {
+            return false;
+        }
+
+        if (usuario.getExpiracionToken() != null
+                && !usuario.getExpiracionToken().isAfter(LocalDateTime.now())) {
+            return false;
+        }
+
+        usuario.setVerificado(true);
+        usuario.setTokenVerificacion(null);
+        usuario.setExpiracionToken(null);
+
+        usuarioRepository.save(usuario);
+        return true;
     }
 }
