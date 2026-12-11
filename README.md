@@ -1,105 +1,112 @@
 # InkSticker
 
-## Descripción
+Aplicación web transaccional desarrollada con **Java** y **Spring Boot** para la gestión y comercialización de productos personalizados (tatuajes y stickers), con vistas dinámicas, control de acceso por roles, carrito de compras, internacionalización y persistencia en **MySQL**.
 
-InkSticker es una aplicación web desarrollada con Java y Spring Boot. Este repositorio contiene la versión base del proyecto para que los integrantes del equipo puedan descargarlo, configurarlo y continuar su desarrollo de forma colaborativa.
+- **Sitio desplegado en Render:** https://proyecto-viernes-8i6k.onrender.com
+- **Repositorio:** https://github.com/JosePabl0/Proyecto-Viernes.git
 
-## Tecnologías
+---
 
-- Java (utilizar la versión compatible indicada en `pom.xml`).
-- Spring Boot.
-- Maven.
-- MySQL.
-- Thymeleaf.
-- Apache NetBeans.
+## Tecnologías y temas integrados
+
+- **Backend y persistencia:** Java, Spring Boot, Maven, arquitectura MVC (controladores, servicios y repositorios), Hibernate/JPA y relaciones en MySQL (8+ tablas incluyendo tabla transaccional y scripts en `SQL/`).
+- **Frontend e interfaz:** HTML5, CSS3, Thymeleaf y Bootstrap (integrado en el módulo de administración).
+- **Funcionalidades del sistema:** autenticación y autorización por roles (administrador y cliente), carrito de compras e internacionalización (`Español` / `English`).
+- **Despliegue y herramientas:** Apache NetBeans (`nbactions.xml`), Docker (`Dockerfile` con Maven) y despliegue en Render.
+
+> Nota sobre el alcance del curso: no se utiliza Firebase Storage por indicación del docente, y la verificación de cuentas por correo / Spring Mail no está habilitada en el flujo actual. Si el equipo incluye consultas JPQL personalizadas, servicios web o patrones de diseño adicionales en el código, se pueden documentar aquí tal como queden implementados.
+
+---
+
+## Módulos principales
+
+- **Sitio principal y catálogo:** presentación de marca, galería/catálogo de productos y diseños personalizados, proceso de agendado, preguntas frecuentes, ubicación con mapa y sección de contacto.
+- **Carrito y flujo transaccional:** gestión de productos en el carrito y registro de transacciones en la base de datos.
+- **Administración:** administración de registros/catálogo y vistas o acciones restringidas según el rol.
+- **Seguridad e idioma:** acceso diferenciado por rol y cambio de idioma en la interfaz.
+
+---
 
 ## Requisitos previos
 
-Antes de ejecutar el proyecto, cada integrante debe tener instalado:
+- **JDK** compatible con la versión configurada en `pom.xml`.
+- **Apache NetBeans** (o un IDE compatible con Maven).
+- **MySQL Server** instalado y en ejecución (MySQL Workbench es opcional como cliente visual).
+- *(Opcional)* **Docker**, si se desea probar la imagen a partir del `Dockerfile` incluido en el repositorio.
 
-- Un JDK compatible con la versión configurada en `pom.xml`.
-- Apache NetBeans (o un IDE compatible con Maven).
-- **MySQL Server**, para ejecutar el motor de base de datos.
-- MySQL Workbench (opcional, como herramienta gráfica para administrar MySQL).
+> Importante: MySQL Workbench por sí solo no reemplaza a MySQL Server; el servicio de base de datos debe estar activo antes de iniciar la aplicación.
 
-> Importante: MySQL Workbench por sí solo no sustituye a MySQL Server. Workbench es una herramienta para administrar el servidor; el servicio MySQL Server debe estar instalado y en ejecución.
+---
 
-## Obtener el proyecto
+## Configuración de base de datos (MySQL)
 
-Clonar el repositorio:
+1. Iniciar **MySQL Server** y abrir tu conexión.
+2. Revisar la carpeta `SQL/` y ejecutar el script de creación de la base de datos (`inksticker_bd`) junto con el script inicial (`init`) para poblar categorías, productos, usuarios/roles y datos base (o ejecutar el script unificado si aplica).
+3. Abrir `src/main/resources/application.properties` y configurar los datos de conexión de tu entorno local:
 
-```bash
-git clone https://github.com/JosePabl0/Proyecto-Viernes.git
-```
-
-Entrar en la carpeta descargada:
-
-```bash
-cd Proyecto-Viernes
-```
-
-También se puede descargar el repositorio desde GitHub mediante **Code > Download ZIP** y extraer el archivo.
-
-## Configurar MySQL
-
-1. Iniciar MySQL Server y abre tu conexion.
-2. Ejecuta el archivo inksticker_bd para crear la base de datos y el archivo init para crear los datos de categoria, productos y administrador o bien puedes ejecutar el Script completo todo en uno que incorpora ambos archivos mencionados anteriormente.
-3. Abrir el archivo `src/main/resources/application.properties`.
-5. Configurar la URL de conexión, el nombre de usuario y la contraseña correspondientes a la conexion SQL del integrante.
-
-Ejemplo de configuración (los valores son ilustrativos; conservar las demás propiedades que ya tenga el proyecto):
-
-```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/NOMBRE_BASE_DATOS
 spring.datasource.username=USUARIO_MYSQL
 spring.datasource.password=CONTRASENA_MYSQL
-```
 
-Cada integrante debe sustituir los valores de ejemplo por los datos de su propio entorno. **No se deben subir contraseñas reales ni otras credenciales al repositorio.**
+Cada integrante debe usar sus propias credenciales locales y **nunca** subir contraseñas reales, tokens o claves privadas al repositorio.
 
-## Abrir y ejecutar en Apache NetBeans
+---
 
-1. Abrir Apache NetBeans.
-2. Seleccionar **File > Open Project**.
-3. Buscar y seleccionar la carpeta descargada del proyecto.
-4. Esperar a que Maven resuelva y descargue las dependencias.
-5. Ejecutar la aplicación desde la clase principal `com.inksticker.InkStickerApplication`.
+## Cómo obtener y ejecutar el proyecto
 
-También se puede ejecutar desde una terminal abierta en la carpeta del proyecto:
+### 1. Acceso en línea (Render)
 
-```bash
+La aplicación ya se encuentra desplegada en:
+
+https://proyecto-viernes-8i6k.onrender.com
+
+*(Si el servicio estuvo inactivo, la primera carga puede tardar unos segundos mientras despierta; también se incluyen los pasos completos para obtener y correr el proyecto en local).*
+
+### 2. Clonar o descargar el repositorio
+
+Clonar desde terminal:
+
+git clone https://github.com/JosePabl0/Proyecto-Viernes.git
+cd Proyecto-Viernes
+
+O descargar el archivo comprimido desde GitHub en **Code > Download ZIP** y extraerlo en tu equipo.
+
+### 3. Ejecutar en Apache NetBeans
+
+1. Abrir **Apache NetBeans**.
+2. Ir a **File > Open Project** y seleccionar la carpeta del proyecto.
+3. Esperar a que Maven resuelva y descargue las dependencias del `pom.xml`.
+4. Ejecutar la clase principal de Spring Boot (`InkStickerApplication`).
+
+### 4. Ejecutar desde terminal con Maven
+
 mvn spring-boot:run
-```
 
-Cuando la aplicación haya iniciado, abrir en el navegador:
+Una vez arrancada la aplicación, abrir en el navegador:
 
-`http://localhost:8080/`
+http://localhost:8080/
 
-Si el puerto está configurado de otra manera en `application.properties`, utilizar el puerto indicado allí.
+*(Si el puerto fue modificado en `application.properties`, utilizar el puerto configurado allí).*
 
-## Trabajo colaborativo con Git
+---
 
-Se recomienda trabajar en ramas individuales y evitar realizar cambios directamente sobre `main`.
+## Credenciales y acceso por rol
 
-Para crear una rama nueva:
+- **Rol Administrador (cuenta de prueba):**
+  - Correo: `admin@gmail.com`
+  - Contraseña: `1234`
+- **Rol Cliente:**
+  - No se entrega una cuenta de cliente preasignada; los usuarios con rol cliente se crean mediante el registro estándar de la aplicación sin privilegios administrativos.
 
-```bash
+---
+
+## Trabajo colaborativo en Git
+
+- Trabajar en ramas propias y enviar cambios mediante **Pull Request** hacia `main` para revisión entre integrantes.
+
 git switch -c nombre-de-tu-rama
-```
-
-Después de realizar cambios, se pueden guardar y publicar con:
-
-```bash
 git add .
-git commit -m "Descripción breve de los cambios"
+git commit -m "Descripción breve del cambio"
 git push -u origin nombre-de-tu-rama
-```
 
-Los cambios se pueden proponer al equipo mediante un Pull Request en GitHub para su revisión e integración.
-
-## Notas
-
-- El archivo `pom.xml` contiene las dependencias y la configuración Maven compartida por el equipo. No debe modificarse sin coordinarlo con los demás integrantes.
-- La carpeta `target/` se genera automáticamente al compilar o ejecutar el proyecto y no es necesario subirla al repositorio.
-- Cada integrante debe configurar su propia conexión local a MySQL.
-- No se deben publicar contraseñas, tokens ni credenciales privadas.
+- No subir la carpeta `target/` ni archivos con credenciales locales.
